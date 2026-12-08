@@ -1,0 +1,163 @@
+1. DATABASE vs ER-DERIVED SCHEMA
+   9 relations, 37 attributes, 10 foreign keys checked
+   OK  columns, primary keys, foreign keys and UNIQUE match exactly
+
+2. QUERIES vs ER-DERIVED SCHEMA
+   OK   [sql/04_queries.sql] B1: relations title
+   OK   [sql/04_queries.sql] B2: relations rating
+   OK   [sql/04_queries.sql] B3: relations rating, title
+   OK   [sql/04_queries.sql] B4: relations title
+   OK   [sql/04_queries.sql] B5: relations title
+   OK   [sql/04_queries.sql] Q1 version A: relations rating, title
+          join title.tconst = rating.tconst
+   OK   [sql/04_queries.sql] Q2 version A: relations person, rating, title, title_director
+          join person.nconst = title_director.nconst
+          join title.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q3 version A: relations genre, rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.genre_id = genre.genre_id
+          join title_genre.tconst = rating.tconst
+   OK   [sql/04_queries.sql] Q4 version A: relations person, rating, title, title_principal
+          join title_principal.nconst = person.nconst
+          join title_principal.tconst = rating.tconst
+          join title_principal.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q5 version A: relations person, rating, title, title_director
+          join person.nconst = title_director.nconst
+          join rating.tconst = title.tconst
+          join title_director.nconst = title_director.nconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q5 version B: relations rating, title, title_director
+          join rating.tconst = title.tconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q5 version C: relations rating, title, title_director
+          join rating.tconst = title.tconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q6 version A: relations person, rating, title, title_director, title_principal
+          join title_director.nconst = person.nconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q6 version B: relations title_director, title_principal
+          join title_principal.nconst = title_director.nconst
+          join title_principal.tconst = title_director.tconst
+   OK   [sql/04_queries.sql] Q7 version A: relations episode, rating, title
+          join episode.parent_tconst = title.tconst
+          join episode.tconst = rating.tconst
+          join rating.tconst = episode.parent_tconst
+          join title.tconst = episode.tconst
+          join title.tconst = rating.tconst
+   OK   [sql/04_queries.sql] Q7 version B: relations episode, rating, title
+          join episode.parent_tconst = title.tconst
+          join rating.tconst = episode.tconst
+          join rating.tconst = title.tconst
+          join title.tconst = episode.tconst
+          join title.tconst = rating.tconst
+   OK   [sql/04_queries.sql] Q8 version A: relations title, title_aka
+          join title_aka.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q9 version A: relations genre, rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.genre_id = genre.genre_id
+          join title_genre.genre_id = title_genre.genre_id
+          join title_genre.tconst = rating.tconst
+   OK   [sql/04_queries.sql] Q9 version B: relations rating, title, title_genre
+          join rating.tconst = title.tconst
+          join rating.tconst = title_genre.tconst
+          join title.tconst = rating.tconst
+          join title_genre.genre_id = title_genre.genre_id
+          join title_genre.tconst = rating.tconst
+          join title_genre.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q9 version C: relations rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.tconst = rating.tconst
+   OK   [sql/04_queries.sql] Q10 version A: relations rating, title
+          join rating.tconst = title.tconst
+   OK   [sql/04_queries.sql] Q10 version B: relations rating, title
+          join rating.tconst = title.tconst
+   OK   [app QueryCatalog] b1: relations title
+   OK   [app QueryCatalog] b2: relations rating
+   OK   [app QueryCatalog] b3: relations rating, title
+   OK   [app QueryCatalog] b4: relations title
+   OK   [app QueryCatalog] b5: relations title
+   OK   [app QueryCatalog] q1: relations rating, title
+          join title.tconst = rating.tconst
+   OK   [app QueryCatalog] q2: relations person, rating, title, title_director
+          join person.nconst = title_director.nconst
+          join title.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [app QueryCatalog] q3: relations genre, rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.genre_id = genre.genre_id
+          join title_genre.tconst = rating.tconst
+   OK   [app QueryCatalog] q4: relations person, rating, title, title_principal
+          join title_principal.nconst = person.nconst
+          join title_principal.tconst = rating.tconst
+          join title_principal.tconst = title.tconst
+   OK   [app QueryCatalog] q5: relations person, rating, title, title_director
+          join person.nconst = title_director.nconst
+          join rating.tconst = title.tconst
+          join title_director.nconst = title_director.nconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [app QueryCatalog] q5-notexists-count: relations rating, title, title_director
+          join rating.tconst = title.tconst
+          join title_director.nconst = title_director.nconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [app QueryCatalog] q5-except: relations rating, title, title_director
+          join rating.tconst = title.tconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [app QueryCatalog] q5-having: relations rating, title, title_director
+          join rating.tconst = title.tconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [app QueryCatalog] q6: relations person, rating, title, title_director, title_principal
+          join title_director.nconst = person.nconst
+          join title_director.tconst = rating.tconst
+          join title_director.tconst = title.tconst
+   OK   [app QueryCatalog] q6-join: relations title_director, title_principal
+          join title_principal.nconst = title_director.nconst
+          join title_principal.tconst = title_director.tconst
+   OK   [app QueryCatalog] q6-intersect-count: relations title_director, title_principal
+   OK   [app QueryCatalog] q7: relations episode, rating, title
+          join episode.parent_tconst = title.tconst
+          join episode.tconst = rating.tconst
+          join rating.tconst = episode.parent_tconst
+          join title.tconst = episode.tconst
+          join title.tconst = rating.tconst
+   OK   [app QueryCatalog] q7-distinct-on: relations episode, rating, title
+          join episode.parent_tconst = title.tconst
+          join rating.tconst = episode.tconst
+          join rating.tconst = title.tconst
+          join title.tconst = episode.tconst
+          join title.tconst = rating.tconst
+   OK   [app QueryCatalog] q8: relations title, title_aka
+          join title_aka.tconst = title.tconst
+   OK   [app QueryCatalog] q9: relations genre, rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.genre_id = genre.genre_id
+          join title_genre.genre_id = title_genre.genre_id
+          join title_genre.tconst = rating.tconst
+   OK   [app QueryCatalog] q9-cte-count: relations rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.genre_id = title_genre.genre_id
+          join title_genre.tconst = rating.tconst
+   OK   [app QueryCatalog] q9-correlated: relations rating, title, title_genre
+          join rating.tconst = title.tconst
+          join rating.tconst = title_genre.tconst
+          join title.tconst = rating.tconst
+          join title_genre.genre_id = title_genre.genre_id
+          join title_genre.tconst = rating.tconst
+          join title_genre.tconst = title.tconst
+   OK   [app QueryCatalog] q9-window: relations rating, title, title_genre
+          join rating.tconst = title.tconst
+          join title_genre.tconst = rating.tconst
+   OK   [app QueryCatalog] q10: relations rating, title
+          join rating.tconst = title.tconst
+   OK   [app QueryCatalog] q10-lateral: relations rating, title
+          join rating.tconst = title.tconst
+
+SUMMARY: database OK; 47/47 queries in line with the ER model

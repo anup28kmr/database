@@ -1,0 +1,57 @@
+Timing is on.
+BEGIN
+Time: 1.340 ms
+TRUNCATE TABLE
+Time: 11.240 ms
+CREATE TABLE
+Time: 3.419 ms
+INSERT 0 109636
+Time: 368.843 ms
+INSERT 0 1244424
+Time: 7471.715 ms (00:07.472)
+INSERT 0 54
+Time: 4941.052 ms (00:04.941)
+DELETE 0
+Time: 994.999 ms
+ANALYZE
+Time: 124.594 ms
+INSERT 0 1354114
+Time: 13468.111 ms (00:13.468)
+INSERT 0 604801
+Time: 7001.910 ms (00:07.002)
+INSERT 0 28
+Time: 1566.788 ms (00:01.567)
+INSERT 0 2938474
+Time: 68111.716 ms (01:08.112)
+CREATE TABLE
+Time: 58.284 ms
+INSERT 0 840297
+Time: 12450.504 ms (00:12.451)
+INSERT 0 840147
+Time: 3272.427 ms (00:03.272)
+INSERT 0 1153314
+Time: 25200.229 ms (00:25.200)
+INSERT 0 17010968
+Time: 342495.897 ms (05:42.496)
+INSERT 0 1282392
+Time: 22283.425 ms (00:22.283)
+INSERT 0 7390871
+Time: 85205.479 ms (01:25.205)
+COMMIT
+Time: 56.865 ms
+ANALYZE
+Time: 19481.307 ms (00:19.481)
+   table_name    |  count   
+-----------------+----------
+ genre           |       28
+ rating          |   604801
+ person          |   840147
+ title_director  |  1153314
+ episode         |  1282392
+ title           |  1354114
+ title_genre     |  2938474
+ title_aka       |  7390871
+ title_principal | 17010968
+(9 rows)
+
+Time: 15235.902 ms (00:15.236)

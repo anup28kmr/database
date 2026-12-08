@@ -1,0 +1,366 @@
+{
+  "b3": {
+    "label": "--- B3: Q1 without joins: intersection of B1 and B2 keys ---",
+    "execution_ms": 25.2,
+    "planning_ms": 0.5,
+    "operators": [
+      "SetOp",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan"
+    ]
+  },
+  "q1": {
+    "label": "=== Q1: Movies released after 2015 with rating > 8.5 and >= 100,000 votes ===",
+    "execution_ms": 3.2,
+    "planning_ms": 0.7,
+    "operators": [
+      "Sort",
+      "Nested Loop",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Scan"
+    ]
+  },
+  "q2": {
+    "label": "=== Q2: Directors of the 10 highest-rated movies with > 500,000 votes ===",
+    "execution_ms": 4.7,
+    "planning_ms": 0.9,
+    "operators": [
+      "Aggregate",
+      "Incremental Sort",
+      "Nested Loop",
+      "Nested Loop",
+      "Limit",
+      "Nested Loop",
+      "Gather Merge",
+      "Sort",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Scan",
+      "Index Only Scan",
+      "Index Scan"
+    ]
+  },
+  "q3": {
+    "label": "=== Q3: Average rating and number of movies per genre ===",
+    "execution_ms": 155.0,
+    "planning_ms": 1.1,
+    "operators": [
+      "Sort",
+      "Aggregate",
+      "Gather Merge",
+      "Sort",
+      "Aggregate",
+      "Hash Join",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Hash",
+      "Seq Scan"
+    ]
+  },
+  "q4": {
+    "label": "=== Q4: Actors in more than 50 movies, with the average rating of those movies ===",
+    "execution_ms": 2913.9,
+    "planning_ms": 1.1,
+    "operators": [
+      "Sort",
+      "Aggregate",
+      "Hash Join",
+      "Hash Join",
+      "Aggregate",
+      "Gather",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Hash",
+      "Seq Scan",
+      "Hash",
+      "Seq Scan"
+    ]
+  },
+  "q5": {
+    "label": "=== Q5: Directors who never directed a movie rated below 7.0 (top 25 by #movies) ===",
+    "execution_ms": 232.4,
+    "planning_ms": 2.5,
+    "operators": [
+      "Limit",
+      "Sort",
+      "Aggregate",
+      "Gather Merge",
+      "Sort",
+      "Nested Loop",
+      "Hash Join (Anti)",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Hash",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Index Scan"
+    ]
+  },
+  "q5_except": {
+    "label": "--- Q5 version B: EXCEPT (literal set difference), count only ---",
+    "execution_ms": 304.9,
+    "planning_ms": 1.5,
+    "operators": [
+      "Aggregate",
+      "SetOp",
+      "Gather",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Gather",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan"
+    ]
+  },
+  "q5_having": {
+    "label": "--- Q5 version C: GROUP BY + HAVING MIN(rating) >= 7.0, count only ---",
+    "execution_ms": 150.7,
+    "planning_ms": 1.0,
+    "operators": [
+      "Aggregate",
+      "Aggregate",
+      "Gather",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan"
+    ]
+  },
+  "q6": {
+    "label": "=== Q6: People who were both director and actor on the same title ===",
+    "execution_ms": 5044.3,
+    "planning_ms": 1.0,
+    "operators": [
+      "Limit",
+      "Sort",
+      "Aggregate",
+      "Sort",
+      "Hash Join (Left)",
+      "Hash Join",
+      "Hash Join",
+      "SetOp",
+      "Seq Scan",
+      "Seq Scan",
+      "Hash",
+      "Seq Scan",
+      "Hash",
+      "Seq Scan",
+      "Hash",
+      "Seq Scan"
+    ]
+  },
+  "q6_join": {
+    "label": "--- Q6 version B: equi-join, total number of (person, title) pairs ---",
+    "execution_ms": 1763.7,
+    "planning_ms": 0.9,
+    "operators": [
+      "Aggregate",
+      "Gather Merge",
+      "Sort",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Seq Scan"
+    ]
+  },
+  "q7": {
+    "label": "=== Q7: Seasons, episodes and best-rated episode per TV series (top 25 by votes) ===",
+    "execution_ms": 2885.8,
+    "planning_ms": 1.4,
+    "operators": [
+      "Limit",
+      "Nested Loop (Left)",
+      "Nested Loop (Left)",
+      "Gather Merge",
+      "Sort",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Subquery Scan",
+      "Aggregate",
+      "Incremental Sort",
+      "Index Scan",
+      "Index Scan",
+      "Materialize",
+      "Subquery Scan",
+      "WindowAgg",
+      "Sort",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Seq Scan",
+      "Index Scan"
+    ]
+  },
+  "q7_distinct_on": {
+    "label": "--- Q7 version B: best episode via DISTINCT ON (PostgreSQL-specific), 5 most-voted series ---",
+    "execution_ms": 6.5,
+    "planning_ms": 1.1,
+    "operators": [
+      "Unique",
+      "Sort",
+      "Nested Loop",
+      "Nested Loop",
+      "Nested Loop",
+      "Limit",
+      "Nested Loop",
+      "Index Scan",
+      "Index Scan",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Scan",
+      "Index Scan"
+    ]
+  },
+  "q8": {
+    "label": "=== Q8: Movies released in the most regions / languages (top 15) ===",
+    "execution_ms": 1673.7,
+    "planning_ms": 0.6,
+    "operators": [
+      "Limit",
+      "Sort",
+      "Aggregate",
+      "Gather Merge",
+      "Sort",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan"
+    ]
+  },
+  "q9": {
+    "label": "=== Q9: Movies rated above the average of their own genre and decade ===",
+    "execution_ms": 208.0,
+    "planning_ms": 1.1,
+    "operators": [
+      "Limit",
+      "Gather",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Sort",
+      "Hash Join",
+      "CTE Scan",
+      "Hash",
+      "Hash Join",
+      "Aggregate",
+      "CTE Scan",
+      "Hash",
+      "Seq Scan"
+    ]
+  },
+  "q9_correlated": {
+    "label": "--- Q9 version B: correlated subquery, count of (movie, genre) pairs above average (movies with >= 1M votes; ~100 ms per outer row!) ---",
+    "execution_ms": 11349.8,
+    "planning_ms": 1.1,
+    "operators": [
+      "Aggregate",
+      "Hash Join",
+      "Gather",
+      "Nested Loop",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Aggregate",
+      "Nested Loop",
+      "Nested Loop",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan",
+      "Index Scan"
+    ]
+  },
+  "q9_window": {
+    "label": "--- Q9 version C: window function AVG() OVER (PARTITION BY genre, decade), same count ---",
+    "execution_ms": 214.2,
+    "planning_ms": 1.0,
+    "operators": [
+      "Aggregate",
+      "Subquery Scan",
+      "WindowAgg",
+      "Gather Merge",
+      "Sort",
+      "Nested Loop",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Index Only Scan"
+    ]
+  },
+  "q10": {
+    "label": "=== Q10: Top 3 highest-rated movies of each year, 2000-2024 ===",
+    "execution_ms": 83.4,
+    "planning_ms": 0.7,
+    "operators": [
+      "Incremental Sort",
+      "Subquery Scan",
+      "WindowAgg",
+      "Gather Merge",
+      "Sort",
+      "Hash Join",
+      "Seq Scan",
+      "Hash",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan"
+    ]
+  },
+  "q10_lateral": {
+    "label": "--- Q10 version B: LATERAL join (top-N per group), first 3 years only ---",
+    "execution_ms": 6.2,
+    "planning_ms": 0.7,
+    "operators": [
+      "Sort",
+      "Nested Loop",
+      "Function Scan",
+      "Limit",
+      "Sort",
+      "Nested Loop",
+      "Index Scan",
+      "Index Scan"
+    ]
+  }
+}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMDb Query Explorer</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6778; --faint: #8a93a3;
+    --border: #dde1e8; --accent: #2b5cd6; --accent-soft: #e8eefc; --accent-text: #ffffff;
+    --code-bg: #f1f3f7; --row-alt: #f9fafc; --error: #b3261e; --error-soft: #fdecea; --ok: #1e7a46;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1c2027; --text: #e4e7ec; --muted: #9aa3b2; --faint: #6f7888;
+      --border: #2e343e; --accent: #6d95ff; --accent-soft: #24304a; --accent-text: #0d1117;
+      --code-bg: #232831; --row-alt: #20252d; --error: #ff8a80; --error-soft: #3a2222; --ok: #6fd39a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--text); }
+  button, input { font: inherit; }
+
+  /* ---------- header ---------- */
+  header { padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none;
+           font-size: 13.5px; color: var(--muted); }
+  .steps li { display: flex; align-items: center; gap: 8px; }
+  .steps b { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center;
+             justify-content: center; background: var(--accent-soft); color: var(--accent); font-size: 12px; }
+
+  /* ---------- sidebar ---------- */
+  .layout { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 110px); }
+  nav { border-right: 1px solid var(--border); background: var(--panel); overflow-y: auto; padding: 12px 0; }
+  nav h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint);
+           margin: 16px 16px 6px; }
+  nav button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0;
+               background: none; color: var(--text); padding: 8px 16px; cursor: pointer; line-height: 1.35;
+               border-left: 3px solid transparent; }
+  nav button:hover { background: var(--code-bg); }
+  nav button.active { background: var(--accent-soft); border-left-color: var(--accent); }
+  nav .tag { flex: 0 0 34px; font-size: 12px; font-weight: 700; color: var(--accent); padding-top: 1px; }
+  nav .txt { font-size: 13.5px; }
+
+  /* ---------- main ---------- */
+  main { padding: 24px; min-width: 0; max-width: 1200px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
+          margin-bottom: 16px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent);
+           background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+  .question { font-size: 19px; font-weight: 650; margin: 0 0 12px; line-height: 1.35; }
+  .versions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .versions button { border: 1px solid var(--border); background: var(--bg); color: var(--text);
+                     border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 13px; }
+  .versions button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+  .params { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-top: 16px; }
+  .params label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+  .params input { margin-top: 4px; width: 150px; padding: 7px 10px; border: 1px solid var(--border);
+                  border-radius: 8px; background: var(--bg); color: var(--text); }
+  .params input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent);
+         color: var(--accent-text); cursor: pointer; font-weight: 600; }
+  .btn.secondary { background: transparent; color: var(--accent); font-weight: 500; }
+  .btn:disabled { opacity: .55; cursor: progress; }
+
+  /* ---------- results ---------- */
+  .result-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+                 margin-bottom: 10px; }
+  .result-head h3 { margin: 0; font-size: 16px; }
+  .status { color: var(--muted); font-size: 13.5px; }
+  .status.ok { color: var(--ok); }
+  .error { color: var(--error); background: var(--error-soft); border-radius: 8px; padding: 10px 12px;
+           white-space: pre-wrap; margin: 0; }
+  .table-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--code-bg); font-weight: 600; cursor: pointer;
+       user-select: none; white-space: nowrap; }
+  th:hover { color: var(--accent); }
+  th .arrow { color: var(--accent); font-size: 11px; margin-left: 4px; }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  th.num, td.num { text-align: center; font-variant-numeric: tabular-nums; }
+  td.null { color: var(--faint); }
+  td.rownum, th.rownum { color: var(--faint); text-align: center; width: 1%; cursor: default; }
+  .empty-result { color: var(--muted); margin: 0; }
+
+  /* ---------- SQL / algebra tabs ---------- */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .tabs button { border: 0; background: none; color: var(--muted); padding: 6px 12px; cursor: pointer;
+                 border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .ra { font-family: "Cambria Math", "STIX Two Math", serif; font-size: 15px; background: var(--code-bg);
+        padding: 10px 12px; border-radius: 8px; overflow-x: auto; }
+  pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 0;
+        font: 13px/1.45 ui-monospace, Consolas, monospace; }
+
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { border-right: 0; border-bottom: 1px solid var(--border); max-height: 300px; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>IMDb Query Explorer</h1>
+  <p>Databases (LTAT.02.021), University of Tartu. The IMDb Movie Database</p>
+  <ol class="steps">
+    <li><b>1</b> Pick a question on the left</li>
+    <li><b>2</b> Change the values if you like</li>
+    <li><b>3</b> Press <i>Run query</i> to see the answer, or look at the query plan</li>
+  </ol>
+</header>
+<div class="layout">
+  <nav aria-label="Questions">
+    <div id="nav"></div>
+  </nav>
+  <main>
+    <section class="card" id="details"><p class="hint">Loading questions…</p></section>
+    <section class="card" id="output" hidden aria-live="polite">
+      <div class="result-head"><h3 id="result-title">Result</h3><span class="status" id="status"></span></div>
+      <div id="result"></div>
+    </section>
+    <section class="card" id="how" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-tab="sql">SQL</button>
+        <button type="button" data-tab="ra">Relational algebra</button>
+      </div>
+      <div id="how-body"></div>
+    </section>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const nav = $('nav'), details = $('details'), output = $('output'), statusEl = $('status'),
+      resultEl = $('result'), resultTitle = $('result-title'), how = $('how'), howBody = $('how-body');
+let queries = [], groups = [], current = null, lastResult = null, sort = null, howTab = 'sql';
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Readable column headers; the SQL name is shown on hover.
+const NAMES = { num_votes: 'Votes', average_rating: 'Rating', avg_rating: 'Average rating',
+                primary_title: 'Title', primary_name: 'Name', start_year: 'Year', title_type: 'Type',
+                tconst: 'Title ID', nconst: 'Person ID', rnk: 'Rank', n: 'Count' };
+const pretty = c => NAMES[c] || (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_/g, ' ');
+// Years, ranks and codes are shown without thousands separators.
+const PLAIN = /^(?:.*_)?(?:year|decade)$|^(?:season_number|episode_number|ordering|rnk|rank)$/i;
+
+// decimals = the most any value of the column has (at most 4), so 9.0 and 9.3 line up
+const decimalsOf = v => Number.isInteger(v) ? 0 : Math.min(4, (String(v).split('.')[1] || '').length);
+
+function fmt(v, col, decimals = 0) {
+  if (v === null || v === undefined) return '—';
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'number') {
+    if (PLAIN.test(col) && Number.isInteger(v)) return String(v);
+    return v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals,
+                                       useGrouping: !PLAIN.test(col) });
+  }
+  return String(v);
+}
+
+// ---------------------------------------------------------------- sidebar
+async function init() {
+  try {
+    queries = await (await fetch('api/queries')).json();
+  } catch (e) {
+    details.innerHTML = `<p class="error">Could not load the questions: ${esc(e.message)}. Is the application running?</p>`;
+    return;
+  }
+  // one entry per question; Q-groups collect their versions, basic queries stand alone
+  for (const q of queries) {
+    const key = q.group === 'Basic' ? q.id : q.group;
+    let g = groups.find(x => x.key === key);
+    if (!g) groups.push(g = { key, tag: q.group === 'Basic' ? q.id.toUpperCase() : q.group,
+                              basic: q.group === 'Basic', question: q.question, items: [] });
+    g.items.push(q);
+  }
+  renderNav();
+  // Demo links: #q2 selects a query; #q2/run runs it; #q2/plan and #q2/analyze show its plan
+  const [id, action] = location.hash.slice(1).split('/');
+  select(id || groups.find(g => !g.basic)?.items[0].id || queries[0].id);
+  if (action === 'run') run();
+  if (action === 'plan' || action === 'analyze') explain(action === 'analyze');
+}
+
+function renderNav() {
+  const section = (title, list) => `<h2>${title}</h2>` + list.map(g =>
+    `<button type="button" data-key="${esc(g.key)}"><span class="tag">${esc(g.tag)}</span>` +
+    `<span class="txt">${esc(g.question)}</span></button>`).join('');
+  nav.innerHTML = section('Project questions', groups.filter(g => !g.basic)) +
+                  section('Basic queries (one table, no joins)', groups.filter(g => g.basic));
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => select(groups.find(g => g.key === b.dataset.key).items[0].id));
+  markActive();
+}
+
+function markActive() {
+  const key = current && (current.group === 'Basic' ? current.id : current.group);
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+}
+
+// ---------------------------------------------------------------- question view
+function select(id) {
+  current = queries.find(q => q.id === id) || queries[0];
+  history.replaceState(null, '', '#' + current.id);
+  markActive();
+  const g = groups.find(x => x.items.includes(current));
+  const versions = g.items.length > 1 ? `<div class="versions" role="tablist" aria-label="Versions">` +
+    g.items.map((q, i) => `<button type="button" data-id="${esc(q.id)}" class="${q === current ? 'active' : ''}"
+      title="Another way to write the same query">Version ${String.fromCharCode(65 + i)} · ${esc(q.variant)}</button>`).join('') +
+    `</div><p class="hint">The versions answer the same question with different SQL; compare their plans and times.</p>`
+    : `<p class="hint">Technique: ${esc(current.variant)}</p>`;
+  const inputs = current.parameters.map(p =>
+    `<label>${esc(p.label)}<input name="${esc(p.name)}"
+       value="${esc(p.type === 'DECIMAL' && Number.isInteger(p.defaultValue) ? p.defaultValue.toFixed(1) : p.defaultValue)}"
+       inputmode="${p.type === 'INT' ? 'numeric' : 'decimal'}" required></label>`).join('');
+  details.innerHTML = `
+    <span class="badge">${esc(g.tag)}</span>
+    <h2 class="question">${esc(current.question)}</h2>
+    ${versions}
+    <form id="form">
+      ${inputs ? `<div class="params">${inputs}</div>` : ''}
+      <div class="actions">
+        <button class="btn" type="submit">▶ Run query</button>
+        <button class="btn secondary" type="button" data-explain="false"
+          title="Shows how PostgreSQL plans to run the query, without running it">Query plan (estimate)</button>
+        <button class="btn secondary" type="button" data-explain="true"
+          title="Runs the query and shows the plan with measured times and row counts">Query plan (run &amp; measure)</button>
+      </div>
+      <p class="hint">A query plan shows the steps PostgreSQL takes (scans, joins, sorts). The estimate is instant; "run &amp; measure" executes the query to show real times.</p>
+    </form>`;
+  details.querySelectorAll('.versions button').forEach(b => b.onclick = () => select(b.dataset.id));
+  const form = $('form');
+  form.onsubmit = e => { e.preventDefault(); run(); };
+  form.querySelectorAll('[data-explain]').forEach(b => b.onclick = () => explain(b.dataset.explain === 'true'));
+  output.hidden = true;
+  how.hidden = false;
+  renderHow();
+}
+
+function renderHow() {
+  how.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === howTab));
+  howBody.innerHTML = howTab === 'sql'
+    ? `<pre>${esc(current.sql.trim())}</pre>`
+    : `<div class="ra">${esc(current.algebra)}</div>`;
+}
+how.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { howTab = b.dataset.tab; renderHow(); });
+
+// ---------------------------------------------------------------- running
+function paramsOf() {
+  return new URLSearchParams([...new FormData($('form'))].filter(([, v]) => v !== ''));
+}
+
+async function call(url, title) {
+  output.hidden = false;
+  resultTitle.textContent = title;
+  statusEl.className = 'status';
+  statusEl.textContent = 'Running…';
+  resultEl.innerHTML = '';
+  details.querySelectorAll('.actions button').forEach(b => b.disabled = true);
+  try {
+    const res = await fetch(url);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || res.statusText);
+    return body;
+  } finally {
+    details.querySelectorAll('.actions button').forEach(b => b.disabled = false);
+  }
+}
+
+async function run() {
+  if (!$('form').reportValidity()) return;
+  try {
+    lastResult = await call(`api/queries/${current.id}?${paramsOf()}`, 'Result');
+    sort = null;
+    const n = lastResult.rows.length;
+    statusEl.className = 'status ok';
+    statusEl.textContent = `✓ ${n.toLocaleString('en-US')} row${n === 1 ? '' : 's'} · ${lastResult.elapsedMillis} ms`;
+    renderTable();
+  } catch (e) { fail(e); }
+}
+
+function numericCols(r) {
+  return new Set(r.columns.filter(c => r.rows.some(row => typeof row[c] === 'number') &&
+                                       r.rows.every(row => row[c] === null || typeof row[c] === 'number')));
+}
+
+function renderTable() {
+  const r = lastResult;
+  if (!r.rows.length) {
+    resultEl.innerHTML = '<p class="empty-result">The query ran, but no rows match these values. Try less strict values.</p>';
+    return;
+  }
+  const nums = numericCols(r);
+  const dec = Object.fromEntries([...nums].map(c => [c, Math.max(0, ...r.rows.map(row =>
+    typeof row[c] === 'number' ? decimalsOf(row[c]) : 0))]));
+  let rows = r.rows;
+  if (sort) {
+    const { col, dir } = sort;
+    rows = [...rows].sort((a, b) => {
+      const x = a[col], y = b[col];
+      if (x === y) return 0;
+      if (x === null || x === undefined) return 1;
+      if (y === null || y === undefined) return -1;
+      return (nums.has(col) ? x - y : String(x).localeCompare(String(y))) * dir;
+    });
+  }
+  const head = '<th class="rownum">#</th>' + r.columns.map(c => {
+    const arrow = sort && sort.col === c ? `<span class="arrow">${sort.dir > 0 ? '▲' : '▼'}</span>` : '';
+    return `<th class="${nums.has(c) ? 'num' : ''}" data-col="${esc(c)}" title="${esc(c)} · click to sort">${esc(pretty(c))}${arrow}</th>`;
+  }).join('');
+  const body = rows.map((row, i) => `<tr><td class="rownum">${i + 1}</td>` + r.columns.map(c => {
+    const v = row[c], cls = [nums.has(c) ? 'num' : '', v === null || v === undefined ? 'null' : ''].join(' ').trim();
+    return `<td class="${cls}">${esc(fmt(v, c, dec[c] || 0))}</td>`;
+  }).join('') + '</tr>').join('');
+  resultEl.innerHTML = `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <div class="actions"><button class="btn secondary" type="button" id="csv">Download CSV</button></div>
+    <p class="hint">Click a column header to sort. Hover over it to see the column's name in SQL.</p>`;
+  resultEl.querySelectorAll('th[data-col]').forEach(th => th.onclick = () => {
+    const col = th.dataset.col;
+    sort = sort && sort.col === col ? { col, dir: -sort.dir } : { col, dir: nums.has(col) ? -1 : 1 };
+    renderTable();
+  });
+  $('csv').onclick = downloadCsv;
+}
+
+function downloadCsv() {
+  const r = lastResult;
+  const cell = v => { const s = v === null || v === undefined ? '' : Array.isArray(v) ? v.join('; ') : String(v);
+                      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const text = [r.columns.join(','), ...r.rows.map(row => r.columns.map(c => cell(row[c])).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = `${current.id}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function explain(analyze) {
+  if (!$('form').reportValidity()) return;
+  try {
+    const p = paramsOf(); p.set('analyze', analyze);
+    const r = await call(`api/queries/${current.id}/explain?${p}`, analyze ? 'Query plan (measured)' : 'Query plan (estimate)');
+    statusEl.className = 'status ok';
+    statusEl.textContent = analyze ? '✓ The query was run; times are real' : '✓ Estimated plan; the query was not run';
+    resultEl.innerHTML = `<pre>${esc(r.plan.join('\n'))}</pre>
+      <p class="hint">Read the plan from the most indented line upwards: each step feeds the one above it.</p>`;
+  } catch (e) { fail(e); }
+}
+
+function fail(e) {
+  statusEl.className = 'status';
+  statusEl.textContent = '';
+  resultTitle.textContent = 'Something went wrong';
+  resultEl.innerHTML = `<p class="error">${esc(e.message)}</p>
+    <p class="hint">Check the values you entered (whole numbers or decimals) and that the database is running.</p>`;
+}
+
+init();
+</script>
+</body>
+</html>

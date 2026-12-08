@@ -1,0 +1,22 @@
+<section id="sql">
+<div class="head">
+<div class="badge"><x-icon name="Code"></x-icon></div>
+<h2>SQL Examples</h2>
+<div class="rule"></div>
+<p class="who dabo">Dabo</p>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:48px;">
+<div style="display:flex; flex-direction:column; gap:16px;">
+<p class="ink" style="font-size:32px; font-weight:700;">Q4 · Actors in more than 50 movies</p>
+<p class="code in" style="--i:0;"><span class="k">WITH</span> actor_movie <span class="k">AS</span> (<br>&#160;&#160;<span class="k">SELECT DISTINCT</span> tp.nconst, tp.tconst<br>&#160;&#160;<span class="k">FROM</span>&#160;&#160;&#160;title_principal tp<br>&#160;&#160;<span class="k">JOIN</span>&#160;&#160;&#160;title t <span class="k">ON</span> t.tconst = tp.tconst<br>&#160;&#160;<span class="k">WHERE</span>&#160;&#160;tp.category <span class="k">IN</span> ('actor', 'actress')<br>&#160;&#160;&#160;&#160;<span class="k">AND</span>&#160;&#160;t.title_type = 'movie')<br><span class="k">SELECT</span> p.primary_name, <span class="k">COUNT</span>(*) <span class="k">AS</span> movies,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="k">AVG</span>(r.average_rating) <span class="k">AS</span> avg_rating<br><span class="k">FROM</span>&#160;&#160;&#160;actor_movie am<br><span class="k">JOIN</span>&#160;&#160;&#160;rating r <span class="k">ON</span> r.tconst = am.tconst<br><span class="k">JOIN</span>&#160;&#160;&#160;person p <span class="k">ON</span> p.nconst = am.nconst<br><span class="k">GROUP BY</span> p.nconst, p.primary_name<br><span class="k">HAVING</span> <span class="k">COUNT</span>(*) &gt; 50;</p>
+<p class="small in" style="--i:1;"><b class="ink">→ 246 actors</b>, led by Nassar (151 movies). HAVING filters after grouping; DISTINCT stops double counting.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:16px;">
+<p class="ink" style="font-size:32px; font-weight:700;">Q10 · Top 3 movies of each year</p>
+<p class="code in" style="--i:2;"><span class="k">WITH</span> ranked <span class="k">AS</span> (<br>&#160;&#160;<span class="k">SELECT</span> t.start_year, t.primary_title,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="k">ROW_NUMBER</span>() <span class="k">OVER</span> (<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="k">PARTITION BY</span> t.start_year<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="k">ORDER BY</span> r.average_rating <span class="k">DESC</span>,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;r.num_votes <span class="k">DESC</span>) <span class="k">AS</span> rnk<br>&#160;&#160;<span class="k">FROM</span>&#160;&#160;&#160;title t<br>&#160;&#160;<span class="k">JOIN</span>&#160;&#160;&#160;rating r <span class="k">ON</span> r.tconst = t.tconst<br>&#160;&#160;<span class="k">WHERE</span>&#160;&#160;t.title_type = 'movie'<br>&#160;&#160;&#160;&#160;<span class="k">AND</span>&#160;&#160;t.start_year <span class="k">BETWEEN</span> 2000 <span class="k">AND</span> 2024)<br><span class="k">SELECT</span> start_year, rnk, primary_title<br><span class="k">FROM</span>&#160;&#160;&#160;ranked<br><span class="k">WHERE</span>&#160;&#160;rnk &lt;= 3;</p>
+<p class="small in" style="--i:3;"><b class="ink">→ 75 rows</b> (25 years × 3). Same rows as a LATERAL version; num_votes breaks rating ties.</p>
+</div>
+</div>
+<div class="footer"><p class="pg"></p></div>
+<aside>Dabo (about 1.5 min). Q4: a CTE first collects distinct actor–movie pairs, because the same person can appear twice in one title's principals. Then we group by actor and keep groups with more than 50 movies. HAVING is a selection applied after the grouping, so it can't go in WHERE. Result: 246 actors, Nassar first with 151 movies. Q10: top-N per group. ROW_NUMBER over a partition per year ranks the movies; we keep rank 1 to 3. num_votes is a tie-breaker so the result is deterministic. Our alternative uses LATERAL: for each year a small ORDER BY … LIMIT 3 subquery. Both return the same 75 rows; with an index on (title_type, start_year) the LATERAL version takes 6 ms. Hand over to Anup for relational algebra.</aside>
+</section>

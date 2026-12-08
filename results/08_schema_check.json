@@ -1,0 +1,670 @@
+{
+ "database_ok": true,
+ "relations": 9,
+ "attributes": 37,
+ "foreign_keys": 10,
+ "queries": [
+  {
+   "source": "sql/04_queries.sql",
+   "query": "B1",
+   "relations": [
+    "title"
+   ],
+   "relationships": [],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "B2",
+   "relations": [
+    "rating"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "B3",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "B4",
+   "relations": [
+    "title"
+   ],
+   "relationships": [],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "B5",
+   "relations": [
+    "title"
+   ],
+   "relationships": [],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q1 version A",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q2 version A",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q3 version A",
+   "relations": [
+    "genre",
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q4 version A",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_principal"
+   ],
+   "relationships": [
+    "has_rating",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q5 version A",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 5
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q5 version B",
+   "relations": [
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q5 version C",
+   "relations": [
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q6 version A",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_director",
+    "title_principal"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q6 version B",
+   "relations": [
+    "title_director",
+    "title_principal"
+   ],
+   "relationships": [
+    "directs",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 2
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q7 version A",
+   "relations": [
+    "episode",
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "episode_of",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 5
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q7 version B",
+   "relations": [
+    "episode",
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "episode_of",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 5
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q8 version A",
+   "relations": [
+    "title",
+    "title_aka"
+   ],
+   "relationships": [
+    "known_as"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q9 version A",
+   "relations": [
+    "genre",
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 4
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q9 version B",
+   "relations": [
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 6
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q9 version C",
+   "relations": [
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 2
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q10 version A",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "sql/04_queries.sql",
+   "query": "Q10 version B",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "b1",
+   "relations": [
+    "title"
+   ],
+   "relationships": [],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "b2",
+   "relations": [
+    "rating"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "b3",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "b4",
+   "relations": [
+    "title"
+   ],
+   "relationships": [],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "b5",
+   "relations": [
+    "title"
+   ],
+   "relationships": [],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q1",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q2",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q3",
+   "relations": [
+    "genre",
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q4",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_principal"
+   ],
+   "relationships": [
+    "has_rating",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q5",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 5
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q5-notexists-count",
+   "relations": [
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 4
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q5-except",
+   "relations": [
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q5-having",
+   "relations": [
+    "rating",
+    "title",
+    "title_director"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q6",
+   "relations": [
+    "person",
+    "rating",
+    "title",
+    "title_director",
+    "title_principal"
+   ],
+   "relationships": [
+    "directs",
+    "has_rating",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q6-join",
+   "relations": [
+    "title_director",
+    "title_principal"
+   ],
+   "relationships": [
+    "directs",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 2
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q6-intersect-count",
+   "relations": [
+    "title_director",
+    "title_principal"
+   ],
+   "relationships": [
+    "directs",
+    "works_on"
+   ],
+   "ok": true,
+   "joins": 0
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q7",
+   "relations": [
+    "episode",
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "episode_of",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 5
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q7-distinct-on",
+   "relations": [
+    "episode",
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "episode_of",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 5
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q8",
+   "relations": [
+    "title",
+    "title_aka"
+   ],
+   "relationships": [
+    "known_as"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q9",
+   "relations": [
+    "genre",
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 4
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q9-cte-count",
+   "relations": [
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 3
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q9-correlated",
+   "relations": [
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 6
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q9-window",
+   "relations": [
+    "rating",
+    "title",
+    "title_genre"
+   ],
+   "relationships": [
+    "classified_as",
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 2
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q10",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 1
+  },
+  {
+   "source": "app QueryCatalog",
+   "query": "q10-lateral",
+   "relations": [
+    "rating",
+    "title"
+   ],
+   "relationships": [
+    "has_rating"
+   ],
+   "ok": true,
+   "joins": 1
+  }
+ ]
+}

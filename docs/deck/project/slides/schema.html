@@ -1,0 +1,19 @@
+<section id="schema">
+<div class="head" style="margin-bottom:32px;">
+<div class="badge"><x-icon name="Database"></x-icon></div>
+<h2>From ER Model to Tables</h2>
+<div class="rule"></div>
+<p class="who dabo">Dabo</p>
+</div>
+<div style="display:flex; gap:40px; align-items:flex-start;">
+<img src="/_blob/aec76bff52d35160b77bfa7a3c2b8a10" alt="Crow's-foot diagram of the 9 tables with all columns and PK/FK markers. Title is linked to Rating (zero or one), Episode (as episode zero or one, as series zero or many), Title_Aka, Title_Genre, Title_Director and Title_Principal (zero or many each); Genre and Person are linked to their relationship tables (zero or many)." style="width:1050px; height:660px; object-fit:contain; background:#FFFFFF; border-radius:16px;">
+<div style="flex:1; display:flex; flex-direction:column; gap:22px;">
+<p class="small in" style="--i:0;"><b class="ink">Entity</b> → its own table; the key becomes the PRIMARY KEY.</p>
+<p class="small in" style="--i:1;"><b class="ink">Weak entity</b> → owner's key plus partial key: title_aka (tconst, ordering).</p>
+<p class="small in" style="--i:2;"><b class="ink">N:M relationship</b> → a table of both keys: title_genre, title_director, title_principal.</p>
+<p class="small in" style="--i:3;"><b class="ink">episode_of</b> → table episode with two foreign keys to title.</p>
+</div>
+</div>
+<div class="footer"><p class="pg"></p></div>
+<aside>Dabo (about 45 s). This is the same model as tables, in crow's-foot notation. Each entity becomes a table with its key as primary key. A weak entity takes its owner's key: title_aka is keyed by tconst plus ordering, and rating simply reuses tconst. Each many-to-many relationship becomes a table holding both keys, and works_on keeps its attributes there. The recursive episode_of becomes the episode table, which points to title twice: once for the episode itself and once for its parent series. A title has zero or one rating, and a series has zero or many episodes. We checked the database against this schema, and every join in our 47 queries follows one of these key paths.</aside>
+</section>

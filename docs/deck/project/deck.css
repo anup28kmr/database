@@ -1,0 +1,78 @@
+/* IMDb Movie Database deck. Look follows the course's example presentation:
+   warm white, one yellow accent, heavy serif headings, rounded sans text. */
+:root {
+  --ink: #1C1C21;
+  --paper: #FFFFFF;
+  --soft: #CCE9F8;
+  --yellow: #FFCC00;
+  --text: #4A4A55;
+  --muted: #6E6B60;
+  --line: #D9D6CC;
+  --kw: #7A1FA2;
+}
+
+body { font-family: 'Nunito', Verdana, sans-serif; color: var(--text); }
+
+section {
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  box-sizing: border-box;
+  counter-increment: page;
+}
+section.soft { background: var(--paper); }
+
+h1, h2, h3 { font-family: 'Merriweather', Georgia, serif; color: var(--ink); }
+h1 { font-size: 96px; font-weight: 900; line-height: 1.15; }
+h2 { font-size: 64px; font-weight: 900; line-height: 1.15; }
+h3 { font-size: 40px; font-weight: 700; line-height: 1.2; }
+p  { font-size: 32px; line-height: 1.4; }
+
+/* ---------- slide heading: yellow badge + title + hairline + presenter ---------- */
+.head { display: flex; align-items: center; gap: 32px; margin-bottom: 56px; }
+.badge {
+  width: 96px; height: 96px; border-radius: 48px; background: var(--yellow);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.badge x-icon { width: 52px; height: 52px; color: var(--ink); }
+.head h2 { white-space: nowrap; }
+.rule { flex: 1; height: 0; border-top: 2px solid var(--line); }
+.who { font-size: 24px; font-weight: 800; padding: 6px 20px; border-radius: 24px; white-space: nowrap; }
+.who.anup { background: var(--yellow); color: var(--ink); }
+.who.dabo { background: var(--ink); color: var(--paper); }
+.who.both { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
+
+/* yellow highlighter block (inline phrases can't carry a fill) */
+.mark { background: var(--yellow); color: var(--ink); padding: 4px 18px; display: inline-block; }
+
+/* ---------- text helpers ---------- */
+.lead { font-size: 40px; line-height: 1.35; color: var(--ink); }
+.small { font-size: 24px; line-height: 1.4; }
+.muted { color: var(--muted); }
+.ink { color: var(--ink); }
+ul.points { font-size: 32px; line-height: 1.4; color: var(--text); padding-left: 40px; }
+ul.points li { margin-bottom: 18px; }
+
+/* ---------- cards ---------- */
+.card { background: var(--soft); border-radius: 20px; padding: 32px 36px; }
+.card .big { font-family: 'Merriweather', Georgia, serif; font-size: 64px; font-weight: 900; color: var(--ink); line-height: 1.1; }
+.card .label { font-size: 24px; color: var(--text); line-height: 1.35; }
+
+/* ---------- code and algebra ---------- */
+.code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.38;
+  color: var(--ink); background: var(--soft); padding: 24px 26px; border-radius: 14px;
+}
+.k { color: var(--kw); }
+.ra { font-family: 'Merriweather', 'Cambria Math', Cambria, Georgia, serif; font-size: 28px; line-height: 1.5; color: var(--ink); }
+.ralabel { font-size: 24px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+
+/* ---------- footer band ---------- */
+.footer {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px;
+  display: flex; justify-content: space-between; font-size: 24px; color: var(--muted);
+}
+.pg::after { content: counter(page); }
+
+/* ---------- arrival motion: finished look is the plain rule ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.in { animation: rise 520ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }

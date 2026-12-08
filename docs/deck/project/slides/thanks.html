@@ -1,0 +1,22 @@
+<section id="thanks" class="soft">
+<div style="display:flex; gap:72px; align-items:center; height:792px;">
+<div class="in" style="--i:0; width:1000px; display:flex; flex-direction:column; gap:16px;">
+<img src="/_blob/3bb179eedf69fca00653d0d90c4c2444" alt="Screenshot of the IMDb Query Explorer web app: the list of project questions on the left, and Q2 with its parameters, the Run query and query plan buttons, and the result table of the 10 highest-rated movies with their directors." style="width:1000px; height:625px; object-fit:contain; background:#FFFFFF; border-radius:16px; box-shadow:0 8px 32px rgba(28,28,33,0.12);">
+<p class="small">Demo: <b class="ink">IMDb Query Explorer</b>, a Spring Boot app that runs all queries with parameters and query plans (Create with the help of AI).&nbsp;</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:28px;">
+<div style="display:flex; align-items:center; gap:24px;">
+<div class="badge"><x-icon name="ThumbsUp"></x-icon></div>
+<p class="who dabo">Dabo</p>
+</div>
+<h1 class="in" style="--i:1;">Thanks!</h1>
+<h2 class="mark in" style="--i:2; align-self:flex-start; font-style:italic;">Any questions?</h2>
+<div class="in" style="--i:3; display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+<p class="small"><b class="ink">16 / 16</b> constraint tests with ad-hoc data</p>
+<p class="small">Transactions: COMMIT, ROLLBACK, SAVEPOINT, FOR UPDATE</p>
+</div>
+</div>
+</div>
+<div class="footer"><p>Anup & Dabo · University of Tartu · Fall 2026</p><p class="pg"></p></div>
+<aside>Dabo (about 1.5 min, then questions). Show the app live if there is time: open http://localhost:8080/#q2/run to show the answer, then http://localhost:8080/#q5/analyze to show a measured query plan with the hash anti-join. Otherwise use this screenshot. The app has every query with its parameters, and you can change the thresholds live. More importantly it has 86 automated tests: each answer is checked against its question, and alternative versions must agree, NOT EXISTS with EXCEPT, INTERSECT with JOIN, window with LATERAL. The tests also check the constraints with invalid ad-hoc data and the transactions, including two concurrent voters and FOR UPDATE. Thank you, any questions? Likely questions: why is Rating a separate table? Which normal form? What does a Hash Anti Join do? Why not index everything?</aside>
+</section>

@@ -1,0 +1,31 @@
+<section id="algebra">
+<div class="head">
+<div class="badge"><x-icon name="Search"></x-icon></div>
+<h2>Relational Algebra</h2>
+<div class="rule"></div>
+<p class="who anup">Anup</p>
+</div>
+<div style="display:flex; gap:56px; align-items:flex-start;">
+<div style="flex:1; display:flex; flex-direction:column; gap:36px;">
+<div class="in" style="--i:0; display:flex; flex-direction:column; gap:8px;">
+<p class="ralabel">B3 · Q1 without a join: intersection</p>
+<p class="ra">π tconst (σ title_type='movie' ∧ start_year&gt;2015 (title))<br>∩ π tconst (σ average_rating&gt;8.5 ∧ num_votes≥100000 (rating))</p>
+</div>
+<div class="in" style="--i:1; display:flex; flex-direction:column; gap:8px;">
+<p class="ralabel">Q5 · never below 7.0: set difference</p>
+<p class="ra">DM := title_director ⋈ σ title_type='movie' (title) ⋈ rating<br>π nconst (DM) − π nconst (σ average_rating&lt;7.0 (DM))</p>
+<p class="small">NOT EXISTS, EXCEPT and HAVING MIN(…) ≥ 7.0 all return the same <b class="ink">4,412 directors</b>.</p>
+</div>
+<div class="in" style="--i:2; display:flex; flex-direction:column; gap:8px;">
+<p class="ralabel">Q4 · HAVING is σ after γ</p>
+<p class="ra">σ movies&gt;50 (γ nconst ; count(∗)↦movies (AM ⋈ rating))</p>
+</div>
+</div>
+<div class="in" style="--i:3; width:700px; display:flex; flex-direction:column; gap:16px;">
+<img src="/_blob/4fbe5cf9067c0680d27b09941365cd93" alt="Query plan of Q5: two join subtrees feed a Hash Join Anti node, followed by GroupAggregate, Sort and Limit." style="width:700px; height:406px; object-fit:contain; background:#FFFFFF; border-radius:16px;">
+<p class="small">EXPLAIN ANALYZE of Q5: PostgreSQL runs NOT EXISTS as a <b class="ink">Hash Join Anti</b> node, its way of computing the difference −.</p>
+</div>
+</div>
+<div class="footer"><p>Lecture 7 notation: σ selection · π projection · ⋈ join · ∩ − set operators · := intermediate result · γ grouping</p><p class="pg"></p></div>
+<aside>Anup (about 1.5 min). Basic queries without joins map one-to-one to the operators. B3 answers Q1 without a join: two selections give two sets of keys, and the intersection keeps those in both. It returns the same four movies as the join version. Q5 says "never", a universal condition, which in relational algebra is a set difference: all directors of rated movies minus those with at least one movie below 7.0. We wrote it three ways in SQL, NOT EXISTS, EXCEPT and GROUP BY HAVING MIN, and all return 4,412 directors. This is also how Lecture 7's supplement writes NOT EXISTS: as a difference. In the plan on the right, PostgreSQL turns NOT EXISTS into a Hash Anti Join node, marked with −: it hashes the "bad" directors and keeps the rows with no match, which computes exactly the difference. Q4's HAVING is a selection on top of the grouping γ, written with the lecture's notation count(∗)↦movies. We use the notation of Lecture 7 everywhere: := for intermediate results, ↦ for renaming and aggregate outputs.</aside>
+</section>

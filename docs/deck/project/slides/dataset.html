@@ -1,0 +1,25 @@
+<section id="dataset">
+<div class="head">
+<div class="badge"><x-icon name="Lightbulb"></x-icon></div>
+<h2>The IMDb Dataset</h2>
+<div class="rule"></div>
+<p class="who anup">Anup</p>
+</div>
+<div style="display:flex; gap:64px;">
+<div style="flex:1; display:flex; flex-direction:column; gap:28px;">
+<p class="lead in" style="--i:0;">7 tab-separated files from IMDb, over 200 million rows, refreshed daily.</p>
+<ul class="points in" style="--i:1;">
+<li><b>Subset:</b> titles with ≥ 1,000 votes, plus their series and episodes. Every question still has the same answer.</li>
+<li><b>Preprocessing:</b> comma lists (genres, directors) split into M:N tables; <b>\N</b> → NULL; impossible values → NULL.</li>
+<li><b>Loading:</b> Python pre-filter → <b>\copy</b> into text staging tables → one <b>BEGIN … COMMIT</b> into 9 typed tables.</li>
+</ul>
+</div>
+<div style="width:520px; display:flex; flex-direction:column; gap:24px;">
+<div class="card in" style="--i:2;"><p class="big">1.35 M</p><p class="label">titles kept of 13.0 M (49,626 movies)</p></div>
+<div class="card in" style="--i:3;"><p class="big">17.0 M</p><p class="label">cast and crew rows kept of 103 M</p></div>
+<div class="card in" style="--i:4;"><p class="big">840 k</p><p class="label">people, 7.4 M alternative titles</p></div>
+</div>
+</div>
+<div class="footer"><p>Source: developer.imdb.com/non-commercial-datasets</p><p class="pg"></p></div>
+<aside>Anup (about 1 min). The data is the official IMDb non-commercial dataset: seven TSV files, refreshed every day, more than 200 million rows in total. Loading everything would make every experiment slow, so we keep titles with at least 1,000 votes plus their series and episodes. All our thresholds (100k, 500k votes, 50 movies) are far above 1,000, so the answers don't change. Preprocessing: genres and directors are comma lists, which violate 1NF, so we split them into many-to-many tables. IMDb writes NULL as backslash-N. Impossible values like an end year before the start year become NULL so our CHECK constraints hold. The load is one transaction: either everything is loaded or nothing.</aside>
+</section>

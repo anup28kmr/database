@@ -1,0 +1,19 @@
+# IMDb data files (3+ GB): downloaded with scripts/download.py, never committed
+data/
+
+# build output and caches
+app/target/
+__pycache__/
+*.pyc
+results/*.tmp
+
+# course materials (not our work; available on the course page)
+lecture7.pdf
+project-description.pdf
+ist-db1-example1-project.pdf
+ist-db1-example-project-pres.pdf
+Database Questions.docx
+erdplus+sample.png
+
+# runtime files of a VS Code extension, not part of the project
+.github/modernize/

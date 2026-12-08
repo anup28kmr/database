@@ -1,0 +1,59 @@
+Pager usage is off.
+=== T1: Atomic multi-table insert (COMMIT) ===
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+COMMIT
+   tconst   |    primary_title     | average_rating |    genres    
+------------+----------------------+----------------+--------------
+ tt99999901 | Tartu Database Story |            8.0 | Comedy,Drama
+(1 row)
+
+=== T2: Failure inside a transaction -> ROLLBACK (atomicity) ===
+BEGIN
+INSERT 0 1
+psql:sql/06_transactions.sql:31: ERROR:  new row for relation "rating" violates check constraint "rating_average_rating_check"
+DETAIL:  Failing row contains (tt99999902, 11.0, 10).
+psql:sql/06_transactions.sql:33: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+Was the title from T2 stored? (expect 0 rows)
+ tconst | primary_title 
+--------+---------------
+(0 rows)
+
+=== T3: SAVEPOINT — undo only part of a transaction ===
+BEGIN
+UPDATE 1
+SAVEPOINT
+psql:sql/06_transactions.sql:44: ERROR:  insert or update on table "title_genre" violates foreign key constraint "title_genre_genre_id_fkey"
+DETAIL:  Key (genre_id)=(32000) is not present in table "genre".
+ROLLBACK
+COMMIT
+Vote increment kept (expect 1201), bad genre discarded:
+ num_votes 
+-----------
+      1201
+(1 row)
+
+=== T4: Concurrency-safe update with row lock (SELECT ... FOR UPDATE) ===
+BEGIN
+ average_rating | num_votes 
+----------------+-----------
+            8.0 |      1201
+(1 row)
+
+UPDATE 1
+COMMIT
+ average_rating | num_votes 
+----------------+-----------
+            8.0 |      1202
+(1 row)
+
+=== Cleanup: ON DELETE CASCADE removes rating and genres too ===
+DELETE 1
+ ratings_left | genres_left 
+--------------+-------------
+            0 |           0
+(1 row)
+

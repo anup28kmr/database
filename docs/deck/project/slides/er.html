@@ -1,0 +1,20 @@
+<section id="er">
+<div class="head" style="margin-bottom:32px;">
+<div class="badge"><x-icon name="Settings"></x-icon></div>
+<h2>ER Diagram</h2>
+<div class="rule"></div>
+<p class="who dabo">Dabo</p>
+</div>
+<div style="display:flex; gap:40px; align-items:flex-start;">
+<img src="/_blob/df979a9209b1be5ba0c17e4ef38c5621" alt="ER diagram in ERDPlus style with every attribute and crow's-foot symbols at each entity end; optional attributes are marked (O). Title (tconst, title_type, primary_title, original_title, is_adult, start_year, end_year, runtime_minutes) is linked to the weak entity Rating (has_rating, 1:1), Genre (classified_as, N:M), Person (directs and works_on, N:M; works_on carries ordering, category, job, characters), itself (episode_of, series 1 to N episodes, with season_number and episode_number) and the weak entity Title_Aka (known_as, 1:N, partial key ordering)." style="width:1100px; height:660px; object-fit:contain; background:#FFFFFF; border-radius:16px;">
+<div style="flex:1; display:flex; flex-direction:column; gap:22px;">
+<p class="small in" style="--i:0;"><b class="ink">Title</b> is the centre: movies, series and episodes share one table, told apart by <b class="ink">title_type</b>.</p>
+<p class="small in" style="--i:1;"><b class="ink">Rating</b> and <b class="ink">Title_Aka</b> are weak entities: they exist only for a title and take its key.</p>
+<p class="small in" style="--i:2;"><b class="ink">Genres and directors</b> were comma lists: now N:M relationships (1NF).</p>
+<p class="small in" style="--i:3;"><b class="ink">works_on</b> and <b class="ink">episode_of</b> have attributes of their own, drawn on the diamond.</p>
+<p class="small in" style="--i:4;"><b class="ink">episode_of</b> is recursive: one series title has N episode titles.</p>
+</div>
+</div>
+<div class="footer"><p class="pg"></p></div>
+<aside>Dabo (about 1.5 min). Rectangles are entities, diamonds relationships, ellipses attributes. A solid underline is a key, a dashed underline a partial key, (O) marks an optional attribute, and double borders mark a weak entity. The symbol at the end of a line says how many of that entity are involved: two bars exactly one, a bar and a circle zero or one, a crow's foot and a circle zero or many. Title is the central entity. Movies, series and episodes all share the same attributes, so they are one table with a CHECK on title_type. Rating and Title_Aka are weak entities. A rating has no key of its own: it is identified by its title, and we keep it in a separate table because many titles have no rating and IMDb refreshes ratings daily. An alternative title only exists for its title and is identified by tconst plus ordering. Genres and directors arrive as comma-separated lists, which is not first normal form, so they become many-to-many relationships. Attributes drawn on a diamond belong to the relationship, not to either entity: works_on carries category, job and characters, and episode_of carries the season and episode number. episode_of is recursive: an episode title points to its parent series title. Constraints: e.g. rating between 1 and 10, end year not before start year, an episode can't be its own parent.</aside>
+</section>

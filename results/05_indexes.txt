@@ -1,0 +1,265 @@
+Pager usage is off.
+Timing is on.
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_rating_votes" does not exist, skipping
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_title_type_year" does not exist, skipping
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_person_name" does not exist, skipping
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_principal_nconst" does not exist, skipping
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_director_nconst" does not exist, skipping
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_episode_parent" does not exist, skipping
+psql:sql/05_indexes.sql:14: NOTICE:  index "idx_title_genre_genre" does not exist, skipping
+DROP INDEX
+Time: 3.853 ms
+ANALYZE
+Time: 7554.232 ms (00:07.554)
+################ BEFORE INDEXES ################
+--- I1 (Q1) ---
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.43..9625.64 rows=4 width=31) (actual time=5.347..60.212 rows=4.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   ->  Nested Loop  (cost=0.43..8625.24 rows=2 width=31) (actual time=8.769..19.987 rows=1.33 loops=3)
+         ->  Parallel Seq Scan on rating r  (cost=0.00..7633.01 rows=119 width=20) (actual time=7.918..19.415 rows=54.67 loops=3)
+               Filter: ((average_rating > 8.5) AND (num_votes >= 100000))
+               Rows Removed by Filter: 201546
+         ->  Index Scan using title_pkey on title t  (cost=0.43..8.34 rows=1 width=31) (actual time=0.009..0.009 rows=0.02 loops=164)
+               Index Cond: ((tconst)::text = (r.tconst)::text)
+               Filter: ((start_year > 2015) AND ((title_type)::text = 'movie'::text))
+               Rows Removed by Filter: 1
+               Index Searches: 164
+ Planning Time: 0.331 ms
+ Execution Time: 60.257 ms
+(14 rows)
+
+Time: 62.135 ms
+--- I2 (person lookup) ---
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=11236.21..255502.14 rows=20 width=28) (actual time=93.568..881.034 rows=87.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   ->  Nested Loop  (cost=10236.21..254500.14 rows=8 width=28) (actual time=42.145..821.963 rows=29.00 loops=3)
+         ->  Parallel Hash Join  (cost=10235.78..254496.54 rows=8 width=17) (actual time=42.040..821.159 rows=29.00 loops=3)
+               Hash Cond: ((tp.nconst)::text = (p.nconst)::text)
+               ->  Parallel Seq Scan on title_principal tp  (cost=0.00..225654.53 rows=7088053 width=27) (actual time=0.277..349.911 rows=5670322.67 loops=3)
+               ->  Parallel Hash  (cost=10235.77..10235.77 rows=1 width=10) (actual time=12.122..12.123 rows=0.33 loops=3)
+                     Buckets: 1024  Batches: 1  Memory Usage: 40kB
+                     ->  Parallel Seq Scan on person p  (cost=0.00..10235.77 rows=1 width=10) (actual time=16.263..36.250 rows=1.00 loops=1)
+                           Filter: (primary_name = 'Christopher Nolan'::text)
+                           Rows Removed by Filter: 840146
+         ->  Index Scan using title_pkey on title t  (cost=0.43..0.45 rows=1 width=31) (actual time=0.023..0.023 rows=1.00 loops=87)
+               Index Cond: ((tconst)::text = (tp.tconst)::text)
+               Index Searches: 87
+ Planning Time: 0.465 ms
+ JIT:
+   Functions: 51
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 4.689 ms (Deform 2.005 ms), Inlining 0.000 ms, Optimization 1.240 ms, Emission 27.724 ms, Total 33.653 ms
+ Execution Time: 919.603 ms
+(21 rows)
+
+Time: 920.996 ms
+--- I3 (Q7 version B) ---
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Unique  (cost=58060.89..58063.36 rows=5 width=62) (actual time=280.339..284.534 rows=5.00 loops=1)
+   ->  Sort  (cost=58060.89..58062.13 rows=494 width=62) (actual time=280.338..284.503 rows=588.00 loops=1)
+         Sort Key: s.tconst, r.average_rating DESC, r.num_votes DESC
+         Sort Method: quicksort  Memory: 67kB
+         ->  Nested Loop  (cost=30334.98..58038.79 rows=494 width=62) (actual time=158.034..283.921 rows=588.00 loops=1)
+               Join Filter: ((r.tconst)::text = (et.tconst)::text)
+               ->  Nested Loop  (cost=30334.55..57777.82 rows=494 width=61) (actual time=158.022..281.628 rows=588.00 loops=1)
+                     ->  Hash Join  (cost=30334.12..57289.48 rows=1047 width=41) (actual time=157.991..279.322 rows=589.00 loops=1)
+                           Hash Cond: ((e.parent_tconst)::text = (s.tconst)::text)
+                           ->  Seq Scan on episode e  (cost=0.00..22135.92 rows=1282392 width=20) (actual time=0.008..50.571 rows=1282392.00 loops=1)
+                           ->  Hash  (cost=30334.06..30334.06 rows=5 width=31) (actual time=154.627..158.771 rows=5.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 ->  Subquery Scan on s  (cost=29981.72..30334.06 rows=5 width=31) (actual time=154.037..158.760 rows=5.00 loops=1)
+                                       ->  Limit  (cost=29981.72..30334.01 rows=5 width=35) (actual time=154.036..158.756 rows=5.00 loops=1)
+                                             ->  Nested Loop  (cost=29981.72..461824.78 rows=6129 width=35) (actual time=154.034..158.751 rows=5.00 loops=1)
+                                                   ->  Gather Merge  (cost=29981.29..100420.33 rows=604801 width=14) (actual time=153.938..158.110 rows=65.00 loops=1)
+                                                         Workers Planned: 2
+                                                         Workers Launched: 2
+                                                         ->  Sort  (cost=28981.27..29611.27 rows=252000 width=14) (actual time=113.037..113.208 rows=1113.33 loops=3)
+                                                               Sort Key: sr.num_votes DESC
+                                                               Sort Method: quicksort  Memory: 22338kB
+                                                               Worker 0:  Sort Method: quicksort  Memory: 7042kB
+                                                               Worker 1:  Sort Method: quicksort  Memory: 11026kB
+                                                               ->  Parallel Seq Scan on rating sr  (cost=0.00..6373.00 rows=252000 width=14) (actual time=0.016..20.520 rows=201600.33 loops=3)
+                                                   ->  Index Scan using title_pkey on title t  (cost=0.43..0.60 rows=1 width=31) (actual time=0.009..0.009 rows=0.08 loops=65)
+                                                         Index Cond: ((tconst)::text = (sr.tconst)::text)
+                                                         Filter: ((title_type)::text = ANY ('{tvSeries,tvMiniSeries}'::text[]))
+                                                         Rows Removed by Filter: 1
+                                                         Index Searches: 65
+                     ->  Index Scan using rating_pkey on rating r  (cost=0.42..0.47 rows=1 width=20) (actual time=0.003..0.003 rows=1.00 loops=589)
+                           Index Cond: ((tconst)::text = (e.tconst)::text)
+                           Index Searches: 589
+               ->  Index Scan using title_pkey on title et  (cost=0.43..0.52 rows=1 width=31) (actual time=0.003..0.003 rows=1.00 loops=588)
+                     Index Cond: ((tconst)::text = (e.tconst)::text)
+                     Index Searches: 588
+ Planning Time: 0.783 ms
+ Execution Time: 285.132 ms
+(37 rows)
+
+Time: 287.366 ms
+--- I4 (Q5 anti-join for one director: Christopher Nolan) ---
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=11236.63..24649.80 rows=1 width=27) (actual time=38.646..84.611 rows=13.00 loops=1)
+   ->  Nested Loop  (cost=11236.20..24649.27 rows=1 width=26) (actual time=38.628..84.447 rows=16.00 loops=1)
+         ->  Gather  (cost=11235.78..24648.80 rows=1 width=10) (actual time=38.580..84.148 rows=16.00 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               ->  Parallel Hash Join  (cost=10235.78..23648.70 rows=1 width=10) (actual time=15.400..57.289 rows=5.33 loops=3)
+                     Hash Cond: ((td.nconst)::text = (p.nconst)::text)
+                     ->  Parallel Seq Scan on title_director td  (cost=0.00..12151.48 rows=480548 width=20) (actual time=0.027..19.010 rows=384438.00 loops=3)
+                     ->  Parallel Hash  (cost=10235.77..10235.77 rows=1 width=10) (actual time=12.809..12.810 rows=0.33 loops=3)
+                           Buckets: 1024  Batches: 1  Memory Usage: 40kB
+                           ->  Parallel Seq Scan on person p  (cost=0.00..10235.77 rows=1 width=10) (actual time=2.617..12.676 rows=0.33 loops=3)
+                                 Filter: (primary_name = 'Christopher Nolan'::text)
+                                 Rows Removed by Filter: 280049
+         ->  Index Scan using rating_pkey on rating r  (cost=0.42..0.47 rows=1 width=16) (actual time=0.016..0.016 rows=1.00 loops=16)
+               Index Cond: ((tconst)::text = (td.tconst)::text)
+               Index Searches: 16
+   ->  Index Scan using title_pkey on title t  (cost=0.43..0.53 rows=1 width=31) (actual time=0.009..0.009 rows=0.81 loops=16)
+         Index Cond: ((tconst)::text = (td.tconst)::text)
+         Filter: ((title_type)::text = 'movie'::text)
+         Rows Removed by Filter: 0
+         Index Searches: 16
+ Planning Time: 0.764 ms
+ Execution Time: 84.667 ms
+(23 rows)
+
+Time: 86.510 ms
+################ CREATING INDEXES ################
+CREATE INDEX
+Time: 324.753 ms
+CREATE INDEX
+Time: 846.641 ms
+CREATE INDEX
+Time: 1626.893 ms (00:01.627)
+CREATE INDEX
+Time: 26025.596 ms (00:26.026)
+CREATE INDEX
+Time: 1328.676 ms (00:01.329)
+CREATE INDEX
+Time: 867.261 ms
+CREATE INDEX
+Time: 820.569 ms
+ANALYZE
+Time: 5940.090 ms (00:05.940)
+################ AFTER INDEXES ################
+--- I1 (Q1) ---
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=132.32..3948.04 rows=5 width=31) (actual time=3.759..6.220 rows=4.00 loops=1)
+   ->  Bitmap Heap Scan on rating r  (cost=131.89..1148.38 rows=337 width=20) (actual time=1.959..2.145 rows=164.00 loops=1)
+         Recheck Cond: ((num_votes >= 100000) AND (average_rating > 8.5))
+         Heap Blocks: exact=140
+         ->  Bitmap Index Scan on idx_rating_votes  (cost=0.00..131.81 rows=337 width=0) (actual time=1.939..1.939 rows=164.00 loops=1)
+               Index Cond: ((num_votes >= 100000) AND (average_rating > 8.5))
+               Index Searches: 1
+   ->  Index Scan using title_pkey on title t  (cost=0.43..8.31 rows=1 width=31) (actual time=0.025..0.025 rows=0.02 loops=164)
+         Index Cond: ((tconst)::text = (r.tconst)::text)
+         Filter: ((start_year > 2015) AND ((title_type)::text = 'movie'::text))
+         Rows Removed by Filter: 1
+         Index Searches: 164
+ Planning Time: 1.279 ms
+ Execution Time: 6.614 ms
+(14 rows)
+
+Time: 9.057 ms
+--- I2 (person lookup) ---
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=1.29..1310.67 rows=20 width=28) (actual time=0.515..6.344 rows=87.00 loops=1)
+   ->  Nested Loop  (cost=0.86..1301.67 rows=20 width=17) (actual time=0.504..4.973 rows=87.00 loops=1)
+         ->  Index Scan using idx_person_name on person p  (cost=0.42..8.44 rows=1 width=10) (actual time=0.358..0.359 rows=1.00 loops=1)
+               Index Cond: (primary_name = 'Christopher Nolan'::text)
+               Index Searches: 1
+         ->  Index Scan using idx_principal_nconst on title_principal tp  (cost=0.44..1289.72 rows=350 width=27) (actual time=0.142..4.524 rows=87.00 loops=1)
+               Index Cond: ((nconst)::text = (p.nconst)::text)
+               Index Searches: 1
+   ->  Index Scan using title_pkey on title t  (cost=0.43..0.45 rows=1 width=31) (actual time=0.015..0.015 rows=1.00 loops=87)
+         Index Cond: ((tconst)::text = (tp.tconst)::text)
+         Index Searches: 87
+ Planning Time: 2.767 ms
+ Execution Time: 6.393 ms
+(13 rows)
+
+Time: 10.720 ms
+--- I3 (Q7 version B) ---
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Unique  (cost=4611.94..4614.36 rows=5 width=62) (actual time=9.349..9.396 rows=5.00 loops=1)
+   ->  Sort  (cost=4611.94..4613.15 rows=484 width=62) (actual time=9.349..9.366 rows=588.00 loops=1)
+         Sort Key: t.tconst, r.average_rating DESC, r.num_votes DESC
+         Sort Method: quicksort  Memory: 67kB
+         ->  Nested Loop  (cost=7.72..4590.35 rows=484 width=62) (actual time=0.446..8.884 rows=588.00 loops=1)
+               Join Filter: ((r.tconst)::text = (et.tconst)::text)
+               ->  Nested Loop  (cost=7.29..4334.67 rows=484 width=61) (actual time=0.288..4.820 rows=588.00 loops=1)
+                     ->  Nested Loop  (cost=6.87..3856.13 rows=1026 width=41) (actual time=0.097..1.408 rows=589.00 loops=1)
+                           ->  Limit  (cost=0.85..326.21 rows=5 width=35) (actual time=0.037..0.886 rows=5.00 loops=1)
+                                 ->  Nested Loop  (cost=0.85..393548.60 rows=6048 width=35) (actual time=0.037..0.884 rows=5.00 loops=1)
+                                       ->  Index Scan using idx_rating_votes on rating sr  (cost=0.42..32144.15 rows=604801 width=14) (actual time=0.007..0.074 rows=65.00 loops=1)
+                                             Index Searches: 1
+                                       ->  Index Scan using title_pkey on title t  (cost=0.43..0.60 rows=1 width=31) (actual time=0.012..0.012 rows=0.08 loops=65)
+                                             Index Cond: ((tconst)::text = (sr.tconst)::text)
+                                             Filter: ((title_type)::text = ANY ('{tvSeries,tvMiniSeries}'::text[]))
+                                             Rows Removed by Filter: 1
+                                             Index Searches: 65
+                           ->  Bitmap Heap Scan on episode e  (cost=6.02..703.92 rows=205 width=20) (actual time=0.059..0.092 rows=117.80 loops=5)
+                                 Recheck Cond: ((parent_tconst)::text = (t.tconst)::text)
+                                 Heap Blocks: exact=104
+                                 ->  Bitmap Index Scan on idx_episode_parent  (cost=0.00..5.96 rows=205 width=0) (actual time=0.053..0.053 rows=117.80 loops=5)
+                                       Index Cond: ((parent_tconst)::text = (t.tconst)::text)
+                                       Index Searches: 5
+                     ->  Index Scan using rating_pkey on rating r  (cost=0.42..0.47 rows=1 width=20) (actual time=0.006..0.006 rows=1.00 loops=589)
+                           Index Cond: ((tconst)::text = (e.tconst)::text)
+                           Index Searches: 589
+               ->  Index Scan using title_pkey on title et  (cost=0.43..0.52 rows=1 width=31) (actual time=0.007..0.007 rows=1.00 loops=588)
+                     Index Cond: ((tconst)::text = (e.tconst)::text)
+                     Index Searches: 588
+ Planning Time: 0.653 ms
+ Execution Time: 9.438 ms
+(31 rows)
+
+Time: 10.967 ms
+--- I4 (director lookup) ---
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=1.71..356.87 rows=1 width=27) (actual time=0.234..0.686 rows=13.00 loops=1)
+   ->  Nested Loop  (cost=1.28..356.34 rows=1 width=26) (actual time=0.220..0.500 rows=16.00 loops=1)
+         ->  Nested Loop  (cost=0.85..355.87 rows=1 width=10) (actual time=0.201..0.235 rows=16.00 loops=1)
+               ->  Index Scan using idx_person_name on person p  (cost=0.42..8.44 rows=1 width=10) (actual time=0.022..0.023 rows=1.00 loops=1)
+                     Index Cond: (primary_name = 'Christopher Nolan'::text)
+                     Index Searches: 1
+               ->  Index Scan using idx_director_nconst on title_director td  (cost=0.43..346.50 rows=93 width=20) (actual time=0.174..0.203 rows=16.00 loops=1)
+                     Index Cond: ((nconst)::text = (p.nconst)::text)
+                     Index Searches: 1
+         ->  Index Scan using rating_pkey on rating r  (cost=0.42..0.47 rows=1 width=16) (actual time=0.015..0.015 rows=1.00 loops=16)
+               Index Cond: ((tconst)::text = (td.tconst)::text)
+               Index Searches: 16
+   ->  Index Scan using title_pkey on title t  (cost=0.43..0.53 rows=1 width=31) (actual time=0.011..0.011 rows=0.81 loops=16)
+         Index Cond: ((tconst)::text = (td.tconst)::text)
+         Filter: ((title_type)::text = 'movie'::text)
+         Rows Removed by Filter: 0
+         Index Searches: 16
+ Planning Time: 2.966 ms
+ Execution Time: 0.728 ms
+(19 rows)
+
+Time: 4.514 ms
+--- Index sizes ---
+         index         |  size   
+-----------------------+---------
+ idx_principal_nconst  | 137 MB
+ idx_person_name       | 26 MB
+ idx_title_genre_genre | 19 MB
+ idx_rating_votes      | 18 MB
+ idx_title_type_year   | 9400 kB
+ idx_director_nconst   | 9320 kB
+ idx_episode_parent    | 9256 kB
+(7 rows)
+
+Time: 12.138 ms

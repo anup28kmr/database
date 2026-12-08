@@ -1,0 +1,4 @@
+# Normalise text files; shell scripts and the Dockerfile must keep Unix line endings to run in bash/Docker
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf

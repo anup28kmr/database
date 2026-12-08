@@ -1,0 +1,644 @@
+Pager usage is off.
+--- B1: Movies released after 2015 (selection + projection) ---
+  tconst   |             primary_title             | start_year 
+-----------+---------------------------------------+------------
+ tt5089786 | 100 Meters                            |       2016
+ tt2990126 | 100 Streets                           |       2016
+ tt1179933 | 10 Cloverfield Lane                   |       2016
+ tt4172430 | 13 Hours                              |       2016
+ tt5895028 | 13th                                  |       2016
+ tt5247544 | 150 Milligrams                        |       2016
+ tt5834036 | 1:54                                  |       2016
+ tt5698568 | 1898: Our Last Men in the Philippines |       2016
+ tt5638500 | 1920 London                           |       2016
+ tt4126694 | 1 Night                               |       2016
+(10 rows)
+
+--- B2: Highly rated titles with many votes (selection on rating) ---
+   tconst   | average_rating | num_votes 
+------------+----------------+-----------
+ tt34952922 |            9.9 |    101235
+ tt2178784  |            9.9 |    189779
+ tt4283088  |            9.9 |    317108
+ tt4283094  |            9.9 |    234911
+ tt9898836  |            9.8 |    126756
+ tt9906260  |            9.8 |    173610
+ tt13819632 |            9.8 |    109757
+ tt2301455  |            9.8 |    300107
+ tt1683088  |            9.8 |    162960
+ tt3866850  |            9.8 |    147387
+(10 rows)
+
+--- B3: Q1 without joins: intersection of B1 and B2 keys ---
+   tconst   
+------------
+ tt15097216
+ tt23849204
+ tt10189514
+ tt28089784
+(4 rows)
+
+--- B4: Distinct title types (projection with duplicate elimination) ---
+  title_type  
+--------------
+ movie
+ short
+ tvEpisode
+ tvMiniSeries
+ tvMovie
+ tvSeries
+ tvShort
+ tvSpecial
+ video
+ videoGame
+(10 rows)
+
+--- B5: Number of titles per type (grouping on one table) ---
+  title_type  |    n    
+--------------+---------
+ tvEpisode    | 1282392
+ movie        |   49626
+ tvSeries     |   10486
+ tvMovie      |    3320
+ tvMiniSeries |    2623
+ short        |    1997
+ video        |    1687
+ videoGame    |    1273
+ tvSpecial    |     588
+ tvShort      |     122
+(10 rows)
+
+=== Q1: Movies released after 2015 with rating > 8.5 and >= 100,000 votes ===
+  primary_title  | start_year | average_rating | num_votes 
+-----------------+------------+----------------+-----------
+ Punjab '95      |       2026 |            8.7 |    107114
+ Jai Bhim        |       2021 |            8.6 |    237651
+ 12th Fail       |       2023 |            8.6 |    180262
+ Soorarai Pottru |       2020 |            8.6 |    133640
+(4 rows)
+
+=== Q2: Directors of the 10 highest-rated movies with > 500,000 votes ===
+                   primary_title                   | start_year | average_rating | num_votes |      directors       
+---------------------------------------------------+------------+----------------+-----------+----------------------
+ The Shawshank Redemption                          |       1994 |            9.3 |   3268842 | Frank Darabont
+ The Godfather                                     |       1972 |            9.2 |   2274851 | Francis Ford Coppola
+ The Dark Knight                                   |       2008 |            9.1 |   3254525 | Christopher Nolan
+ The Lord of the Rings: The Return of the King     |       2003 |            9.0 |   2210444 | Peter Jackson
+ Schindler's List                                  |       1993 |            9.0 |   1615154 | Steven Spielberg
+ The Godfather Part II                             |       1974 |            9.0 |   1525597 | Francis Ford Coppola
+ 12 Angry Men                                      |       1957 |            9.0 |   1013602 | Sidney Lumet
+ The Lord of the Rings: The Fellowship of the Ring |       2001 |            8.9 |   2255346 | Peter Jackson
+ Inception                                         |       2010 |            8.8 |   2893493 | Christopher Nolan
+ Fight Club                                        |       1999 |            8.8 |   2687522 | David Fincher
+(10 rows)
+
+=== Q3: Average rating and number of movies per genre ===
+    genre    | avg_rating | movies 
+-------------+------------+--------
+ News        |       7.57 |     29
+ Documentary |       7.19 |   2607
+ Biography   |       6.90 |   2637
+ Film-Noir   |       6.84 |    466
+ History     |       6.82 |   1949
+ Talk-Show   |       6.80 |      1
+ War         |       6.77 |   1235
+ Music       |       6.71 |   1507
+ Animation   |       6.63 |   1652
+ Musical     |       6.58 |    862
+ Sport       |       6.53 |    927
+ Drama       |       6.49 |  27645
+ Western     |       6.39 |    668
+ Romance     |       6.39 |   8258
+ Crime       |       6.30 |   8299
+ Family      |       6.24 |   2086
+ Comedy      |       6.16 |  16538
+ Adventure   |       6.11 |   5372
+ Mystery     |       5.98 |   4226
+ Fantasy     |       5.94 |   2682
+ Action      |       5.93 |   9013
+ Thriller    |       5.82 |   7609
+ Adult       |       5.69 |     18
+ Sci-Fi      |       5.43 |   2404
+ Horror      |       5.25 |   6718
+(25 rows)
+
+=== Q4: Actors in more than 50 movies, with the average rating of those movies ===
+     primary_name      | movies | avg_rating 
+-----------------------+--------+------------
+ Nassar                |    151 |       6.66
+ Prakash Raj           |    150 |       6.55
+ Anupam Kher           |    139 |       6.16
+ Amitabh Bachchan      |    121 |       6.40
+ Akshay Kumar          |    121 |       5.78
+ Brahmanandam          |    115 |       6.52
+ Tanikella Bharani     |    113 |       6.48
+ Paresh Rawal          |    110 |       6.16
+ Samuel L. Jackson     |    108 |       6.33
+ Michael Caine         |    107 |       6.40
+ Mohanlal              |    104 |       6.94
+ Nicolas Cage          |    104 |       5.81
+ Christopher Lee       |    103 |       5.94
+ Gérard Depardieu      |    102 |       6.34
+ Bruce Willis          |    101 |       5.52
+ Robert De Niro        |    100 |       6.50
+ John Wayne            |     98 |       6.47
+ Willem Dafoe          |     97 |       6.45
+ Vennela Kishore       |     95 |       6.20
+ Jackie Chan           |     93 |       6.16
+ Siddique              |     92 |       6.45
+ Ajay Devgn            |     90 |       5.92
+ Salman Khan           |     90 |       5.44
+ Harvey Keitel         |     87 |       6.11
+ Donald Sutherland     |     86 |       6.28
+ John Carradine        |     86 |       5.72
+ Mammootty             |     84 |       6.95
+ Bette Davis           |     84 |       6.83
+ Morgan Freeman        |     83 |       6.43
+ Kemal Sunal           |     81 |       7.21
+ Liam Neeson           |     81 |       6.35
+ Eric Roberts          |     81 |       4.86
+ Yogi Babu             |     80 |       6.24
+ Mohammad Ali          |     79 |       6.17
+ John Malkovich        |     78 |       6.18
+ Antonio Banderas      |     78 |       6.04
+ Keith David           |     78 |       5.94
+ Sanjay Dutt           |     78 |       5.53
+ Dolph Lundgren        |     78 |       4.81
+ Anthony Hopkins       |     77 |       6.44
+ Steve Buscemi         |     77 |       6.36
+ Dennis Quaid          |     77 |       6.27
+ Susan Sarandon        |     77 |       6.27
+ Dermot Mulroney       |     77 |       5.76
+ Danny Trejo           |     77 |       4.82
+ Om Puri               |     76 |       6.54
+ Isabelle Huppert      |     76 |       6.51
+ Danny Glover          |     76 |       5.99
+ Woody Harrelson       |     75 |       6.44
+ Christopher Walken    |     75 |       6.26
+ Bruce Dern            |     75 |       6.03
+ Christopher Plummer   |     74 |       6.43
+ Brian Cox             |     74 |       6.33
+ Johny Lever           |     74 |       5.66
+ James Stewart         |     73 |       6.96
+ Ed Harris             |     72 |       6.52
+ Murli Sharma          |     72 |       6.12
+ Rajpal Naurang Yadav  |     72 |       5.74
+ Michael Madsen        |     72 |       5.01
+ Naseeruddin Shah      |     71 |       6.98
+ Anthony Quinn         |     71 |       6.64
+ Sunil                 |     71 |       6.47
+ Ajay                  |     71 |       6.41
+ J.K. Simmons          |     71 |       6.37
+ Shah Rukh Khan        |     71 |       6.30
+ Ben Kingsley          |     71 |       6.30
+ Alec Baldwin          |     71 |       6.14
+ Jackie Shroff         |     71 |       5.82
+ Robert Mitchum        |     70 |       6.64
+ Julianne Moore        |     70 |       6.45
+ John Goodman          |     70 |       6.40
+ Catherine Deneuve     |     69 |       6.47
+ Christian Slater      |     69 |       5.72
+ Malcolm McDowell      |     69 |       5.50
+ Jeff Bridges          |     68 |       6.58
+ Gene Hackman          |     68 |       6.53
+ Raghu Babu            |     68 |       6.40
+ Forest Whitaker       |     68 |       6.23
+ Donald Pleasence      |     68 |       6.05
+ Vincent Price         |     67 |       6.39
+ Pierce Brosnan        |     67 |       6.15
+ James Caan            |     67 |       6.14
+ Nick Nolte            |     67 |       6.13
+ John Cusack           |     67 |       6.10
+ Boman Irani           |     67 |       5.99
+ Lance Henriksen       |     67 |       5.26
+ Max von Sydow         |     66 |       6.75
+ Robert Duvall         |     66 |       6.68
+ Boris Karloff         |     66 |       6.34
+ Ron Perlman           |     66 |       5.84
+ Peter Stormare        |     66 |       5.83
+ Brahmaji              |     65 |       6.52
+ Ewan McGregor         |     65 |       6.48
+ V. Jayaprakash        |     65 |       6.38
+ Nicole Kidman         |     65 |       6.36
+ Stanley Tucci         |     65 |       6.13
+ Rao Ramesh            |     64 |       6.35
+ Keanu Reeves          |     64 |       6.34
+ Sam Neill             |     64 |       6.29
+ Danny DeVito          |     64 |       6.14
+ Ashish Vidyarthi      |     64 |       6.07
+ John Leguizamo        |     64 |       6.04
+ Ray Liotta            |     64 |       5.98
+ Anil Kapoor           |     64 |       5.93
+ Burt Lancaster        |     63 |       6.94
+ James Mason           |     63 |       6.69
+ Helen Mirren          |     63 |       6.51
+ Ethan Hawke           |     63 |       6.47
+ Krishna Murali Posani |     63 |       6.45
+ John Hurt             |     63 |       6.44
+ Alfred Molina         |     63 |       6.29
+ Peter Cushing         |     63 |       6.15
+ Burt Reynolds         |     63 |       5.74
+ Humphrey Bogart       |     62 |       7.00
+ Tom Hanks             |     62 |       6.87
+ Stellan Skarsgård     |     62 |       6.65
+ Amrish Puri           |     62 |       6.59
+ Prithviraj Sukumaran  |     62 |       6.55
+ Richard Jenkins       |     62 |       6.32
+ Sayaji Shinde         |     62 |       6.29
+ Dennis Hopper         |     62 |       6.10
+ Gulshan Grover        |     62 |       5.61
+ Cary Grant            |     61 |       6.90
+ Gary Oldman           |     61 |       6.50
+ Laurence Fishburne    |     61 |       6.47
+ Toni Collette         |     61 |       6.42
+ Bill Nighy            |     61 |       6.42
+ Charles Bronson       |     61 |       6.34
+ Ving Rhames           |     61 |       6.00
+ Christopher McDonald  |     61 |       5.78
+ Val Kilmer            |     61 |       5.77
+ Barbara Stanwyck      |     60 |       6.82
+ Kathy Bates           |     60 |       6.35
+ Jean Reno             |     60 |       6.09
+ Luke Wilson           |     60 |       5.84
+ John Travolta         |     60 |       5.73
+ Mickey Rourke         |     60 |       5.69
+ Udo Kier              |     60 |       5.66
+ Henry Fonda           |     59 |       6.88
+ Gary Cooper           |     59 |       6.80
+ Meryl Streep          |     59 |       6.71
+ Alain Delon           |     59 |       6.49
+ Keenan Wynn           |     59 |       6.40
+ John Turturro         |     59 |       6.39
+ Nayanthara            |     59 |       6.19
+ Tim Roth              |     59 |       6.12
+ Sanjay Mishra         |     59 |       6.02
+ Sylvester Stallone    |     59 |       5.89
+ James Franco          |     59 |       5.74
+ Kirk Douglas          |     58 |       6.70
+ Johnny Depp           |     58 |       6.68
+ Joseph Vijay          |     58 |       6.66
+ Colin Firth           |     58 |       6.46
+ Mel Gibson            |     58 |       6.27
+ Heather Graham        |     58 |       5.62
+ Megumi Hayashibara    |     57 |       6.83
+ Jim Broadbent         |     57 |       6.53
+ Robert Downey Jr.     |     57 |       6.50
+ Juliette Binoche      |     57 |       6.49
+ William Hurt          |     57 |       6.48
+ Mark Wahlberg         |     57 |       6.35
+ Mukesh Rishi          |     57 |       6.24
+ Andy Garcia           |     57 |       6.10
+ Bruce Davison         |     57 |       5.73
+ Christopher Lloyd     |     57 |       5.65
+ Tom Sizemore          |     57 |       5.06
+ Cate Blanchett        |     56 |       6.71
+ Paul Newman           |     56 |       6.68
+ Tom Wilkinson         |     56 |       6.56
+ Kota Srinivasa Rao    |     56 |       6.55
+ Joan Crawford         |     56 |       6.54
+ Russell Crowe         |     56 |       6.50
+ Sean Connery          |     56 |       6.46
+ Tommy Lee Jones       |     56 |       6.37
+ Guy Pearce            |     56 |       6.26
+ Gabriel Byrne         |     56 |       6.12
+ Dan Aykroyd           |     56 |       5.97
+ Stephen Lang          |     56 |       5.82
+ Kareena Kapoor        |     56 |       5.79
+ Rutger Hauer          |     56 |       5.77
+ Brad Pitt             |     55 |       7.00
+ Marcello Mastroianni  |     55 |       6.96
+ Scarlett Johansson    |     55 |       6.75
+ Clark Gable           |     55 |       6.67
+ George Sanders        |     55 |       6.65
+ Daniel Auteuil        |     55 |       6.63
+ Bill Murray           |     55 |       6.63
+ Al Pacino             |     55 |       6.62
+ Sigourney Weaver      |     55 |       6.53
+ Robin Williams        |     55 |       6.35
+ Vincent D'Onofrio     |     55 |       6.32
+ Bill Pullman          |     55 |       6.22
+ Rajesh Sharma         |     55 |       6.09
+ Matt Damon            |     54 |       6.93
+ Ralph Fiennes         |     54 |       6.82
+ Sam Rockwell          |     54 |       6.62
+ Ciarán Hinds          |     54 |       6.52
+ Randolph Scott        |     54 |       6.48
+ Manoj Bajpayee        |     54 |       6.38
+ Jennifer Jason Leigh  |     54 |       6.36
+ Richard E. Grant      |     54 |       6.35
+ Andy Lau              |     54 |       6.34
+ Richard Dreyfuss      |     54 |       6.17
+ Kiefer Sutherland     |     54 |       6.10
+ Jagapathi Babu        |     54 |       5.99
+ Saif Ali Khan         |     54 |       5.99
+ Sean Astin            |     54 |       5.82
+ Suniel Shetty         |     54 |       5.48
+ Michael Paré          |     54 |       4.49
+ Gregory Peck          |     53 |       6.84
+ Tilda Swinton         |     53 |       6.64
+ Kurt Russell          |     53 |       6.62
+ Timothy Spall         |     53 |       6.41
+ Kevin Bacon           |     53 |       6.38
+ Jeff Goldblum         |     53 |       6.24
+ Owen Wilson           |     53 |       6.17
+ Abhishek Bachchan     |     53 |       5.72
+ Vinnie Jones          |     53 |       4.87
+ Denzel Washington     |     52 |       6.83
+ Glenn Ford            |     52 |       6.65
+ David Strathairn      |     52 |       6.62
+ Irrfan Khan           |     52 |       6.56
+ Jeremy Irons          |     52 |       6.56
+ Kristin Scott Thomas  |     52 |       6.52
+ Alan Arkin            |     52 |       6.47
+ Charlton Heston       |     52 |       6.44
+ Vincent Cassel        |     52 |       6.36
+ Penélope Cruz         |     52 |       6.35
+ John Cleese           |     52 |       6.21
+ Michael Shannon       |     52 |       6.15
+ Justin Long           |     52 |       5.61
+ Brad Dourif           |     52 |       5.51
+ Spencer Tracy         |     51 |       6.95
+ Achyuth Kumar         |     51 |       6.81
+ Dustin Hoffman        |     51 |       6.80
+ John C. Reilly        |     51 |       6.58
+ Mark Strong           |     51 |       6.49
+ Charlotte Rampling    |     51 |       6.46
+ Naomi Watts           |     51 |       6.33
+ Ben Affleck           |     51 |       6.27
+ Matt Dillon           |     51 |       6.24
+ Richard Gere          |     51 |       6.11
+ Judy Greer            |     51 |       6.02
+ John Abraham          |     51 |       5.96
+ Robert Patrick        |     51 |       5.75
+ Stephen Dorff         |     51 |       5.49
+(246 rows)
+
+=== Q5: Directors who never directed a movie rated below 7.0 (top 25 by #movies) ===
+     primary_name     | movies | lowest_rating | avg_rating 
+----------------------+--------+---------------+------------
+ Satyajit Ray         |     28 |           7.0 |       7.93
+ Kenji Mizoguchi      |     16 |           7.0 |       7.54
+ Christopher Nolan    |     13 |           7.2 |       8.18
+ Hayao Miyazaki       |     12 |           7.3 |       7.92
+ Eldar Ryazanov       |     12 |           7.2 |       7.62
+ Hrishikesh Mukherjee |     11 |           7.2 |       7.74
+ Tsutomu Shibayama    |     11 |           7.1 |       7.28
+ Masaki Kobayashi     |      9 |           7.2 |       8.04
+ Max Ophüls           |      9 |           7.0 |       7.40
+ Park Jun-soo         |      8 |           8.2 |       8.36
+ Haruo Sotozaki       |      8 |           7.3 |       8.18
+ Sergey Bondarchuk    |      8 |           7.3 |       7.95
+ Andrei Tarkovsky     |      8 |           7.4 |       7.86
+ Mikio Naruse         |      8 |           7.4 |       7.70
+ Sergei Eisenstein    |      8 |           7.1 |       7.51
+ Marcel Carné         |      8 |           7.1 |       7.51
+ James Whale          |      8 |           7.0 |       7.39
+ Vetrimaaran          |      7 |           7.5 |       8.09
+ Gulzar               |      7 |           7.6 |       8.03
+ Edward Yang          |      7 |           7.3 |       7.71
+ Oldřich Lipský       |      7 |           7.1 |       7.60
+ Victor Sjöström      |      7 |           7.0 |       7.54
+ Cristian Mungiu      |      7 |           7.2 |       7.53
+ Ryan White           |      7 |           7.2 |       7.49
+ Kenji Kodama         |      7 |           7.1 |       7.47
+(25 rows)
+
+--- Q5 version B: EXCEPT (literal set difference), count only ---
+ directors_never_below_7 
+-------------------------
+                    4412
+(1 row)
+
+--- Q5 version C: GROUP BY + HAVING MIN(rating) >= 7.0, count only ---
+ directors_never_below_7 
+-------------------------
+                    4412
+(1 row)
+
+=== Q6: People who were both director and actor on the same title ===
+         primary_name          | titles_directed_and_acted |                                                                    best_known                                                                     
+-------------------------------+---------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Doug Walker                   |                       976 | {"The Nostalgia Critic",Kickassia,"To Boldly Flee"}
+ Brad Jones                    |                       890 | {"The Cinema Snob","Alice in Wonderland: An X-Rated Musical Fantasy","Fun in Balloon Land"}
+ Deven Bhojani                 |                       624 | {"Sarabhai V/S Sarabhai","Baa Bahoo Aur Baby","Dushyant And His Unhelpfulness"}
+ Mehran Modiri                 |                       464 | {"Barareh Nights","The Man with a Thousand Faces",Dracula}
+ Alexandre Astier              |                       448 | {"Astérix: The Mansions of the Gods",Kaamelott,"Kaamelott: The Second Chapter"}
+ Ozzie Nelson                  |                       426 | {"The Adventures of Ozzie and Harriet","The Grandmothers","The Rivals"}
+ Ryan George                   |                       396 | {"Screen Rant Pitch Meetings","Pitch Meetings Pitch Meeting (100th Episode Bonus)","Thor: Ragnarok Pitch Meeting"}
+ Luke Lerdwichagul             |                       376 | {SMG4,"SMG4 Movie: PUZZLEVISION","SMG4 Movie: Western Spaghetti"}
+ James Rolfe                   |                       374 | {"The Angry Video Game Nerd","Angry Video Game Nerd: The Movie","Board James"}
+ Trey Parker                   |                       333 | {"South Park","South Park: Bigger, Longer & Uncut","Team America: World Police"}
+ Paulo Viníccius Santos Ferraz |                       318 | {"In Search of the Automatic House","Minecraft Aventura","Farm de Lula Brilhante"}
+ Mike Stoklasa                 |                       275 | {"Half in the Bag","Space Cop","The Phantom Menace Review"}
+ Dawna Lee Heising             |                       273 | {"Eye on Entertainment","Timothy Tau, Feodor Chin and Joshua Murphy of \"Quantum Cops\"","Interview with Filmmaker Max Bartoli of ATLANTIS DOWN"}
+ Shivam Mahrotra               |                       270 | {"Bhabi Ji Ghar Par Hai","Episode #1.1475","Episode #1.2292"}
+ Milos Milakovic               |                       269 | {Dnevnjak,"Episode #1.215","Episode #1.71"}
+ Amir Blumenfeld               |                       247 | {"Jake and Amir","Ace and Jocelyn",Girlfriend}
+ Jake Hurwitz                  |                       247 | {"Jake and Amir","Ace and Jocelyn",Girlfriend}
+ Joe Vargas                    |                       226 | {"The Angry Joe Show","Ride to Hell: Retribution","Mindjack Angry Review"}
+ Mark Fischbach                |                       224 | {"Iron Lung",Markiplier,"In Space with Markiplier: Part 1"}
+ Dave Willis                   |                       217 | {"Aqua Teen Hunger Force","Aqua Teen Hunger Force Colon Movie Film for Theaters",Squidbillies}
+ Mike Judge                    |                       216 | {"Beavis and Butt-Head Do America","Beavis and Butt-Head","Mike Judge Presents: Tales from the Tour Bus"}
+ Michael Landon                |                       196 | {"Little House on the Prairie",Bonanza,"Highway to Heaven"}
+ Jack Webb                     |                       194 | {"Dragnet 1967",Dragnet,"Pete Kelly's Blues"}
+ Daniel Baxter                 |                       192 | {"How It Should Have Ended","How Harry Potter Should Have Ended","How Spider-Man 3 Should Have Ended"}
+ Matthew Mercer                |                       180 | {"Critical Role","Arrival at Kraghammer","Into the Greyspine Mines"}
+(25 rows)
+
+--- Q6 version B: equi-join, total number of (person, title) pairs ---
+ director_actor_pairs 
+----------------------
+                28830
+(1 row)
+
+=== Q7: Seasons, episodes and best-rated episode per TV series (top 25 by votes) ===
+        series         | seasons | episodes |                best_episode                |  code  | best_rating 
+-----------------------+---------+----------+--------------------------------------------+--------+-------------
+ Breaking Bad          |       5 |       62 | Felina                                     | S5E16  |         9.8
+ Game of Thrones       |       8 |       74 | Battle of the Bastards                     | S6E9   |         9.9
+ Stranger Things       |       5 |       42 | Chapter Seven: The Massacre at Hawkins Lab | S4E7   |         9.6
+ The Walking Dead      |      11 |      177 | No Way Out                                 | S6E9   |         9.7
+ Friends               |      10 |      234 | The One Where Everybody Finds Out          | S5E14  |         9.7
+ Sherlock              |       4 |       15 | The Reichenbach Fall                       | S2E3   |         9.6
+ Chernobyl             |       1 |        5 | Vichnaya Pamyat                            | S1E5   |         9.8
+ The Boys              |       5 |       40 | Herogasm                                   | S3E6   |         9.6
+ Dexter                |       8 |       96 | The Getaway                                | S4E12  |         9.8
+ The Big Bang Theory   |      12 |      279 | The Stockholm Syndrome                     | S12E24 |         9.5
+ Better Call Saul      |       6 |       63 | Plan and Execution                         | S6E7   |         9.9
+ The Office            |       9 |      191 | Finale                                     | S9E23  |         9.8
+ Peaky Blinders        |       6 |       36 | Episode #2.6                               | S2E6   |         9.5
+ How I Met Your Mother |       9 |      208 | How Your Mother Met Me                     | S9E16  |         9.5
+ Squid Game            |       3 |       22 | Kkanbu                                     | S1E6   |         9.2
+ True Detective        |       5 |       31 | Who Goes There                             | S1E4   |         9.6
+ Attack on Titan       |       4 |       98 | Hero                                       | S3E17  |         9.8
+ The Last of Us        |       3 |       18 | Endure and Survive                         | S1E5   |         9.4
+ Black Mirror          |       8 |       34 | White Christmas                            | S2E4   |         9.1
+ Rick and Morty        |      12 |       94 | The Ricklantis Mixup                       | S3E7   |         9.8
+ Lost                  |       6 |      121 | The Constant                               | S4E5   |         9.7
+ The Queen's Gambit    |       1 |        7 | End Game                                   | S1E7   |         9.2
+ Prison Break          |       5 |       90 | Go                                         | S1E21  |         9.6
+ The Mandalorian       |       3 |       24 | Chapter 16: The Rescue                     | S2E8   |         9.8
+ Vikings               |       6 |       90 | All His Angels                             | S4E15  |         9.6
+(25 rows)
+
+--- Q7 version B: best episode via DISTINCT ON (PostgreSQL-specific), 5 most-voted series ---
+      series      |                best_episode                | average_rating 
+------------------+--------------------------------------------+----------------
+ Friends          | The One Where Everybody Finds Out          |            9.7
+ Breaking Bad     | Felina                                     |            9.8
+ Game of Thrones  | Battle of the Bastards                     |            9.9
+ The Walking Dead | No Way Out                                 |            9.7
+ Stranger Things  | Chapter Seven: The Massacre at Hawkins Lab |            9.6
+(5 rows)
+
+=== Q8: Movies released in the most regions / languages (top 15) ===
+                           primary_title                            | start_year | regions | languages 
+--------------------------------------------------------------------+------------+---------+-----------
+ Yobi, the Five Tailed Fox                                          |       2007 |     110 |        56
+ Shaun the Sheep Movie                                              |       2015 |     104 |        31
+ A Christmas Carol                                                  |       2009 |      97 |        31
+ War of the Worlds                                                  |       2005 |      91 |        46
+ The Black Cauldron                                                 |       1985 |      89 |        26
+ Spirited Away                                                      |       2001 |      89 |        18
+ The Summit of the Gods                                             |       2021 |      87 |         8
+ The Birds                                                          |       1963 |      83 |        18
+ Birds of Prey and the Fantabulous Emancipation of One Harley Quinn |       2020 |      80 |        12
+ The Batman                                                         |       2022 |      77 |        13
+ The Pirates! Band of Misfits                                       |       2012 |      76 |        17
+ Parasite                                                           |       2019 |      76 |        14
+ Spider-Man: No Way Home                                            |       2021 |      76 |        13
+ Minions: The Rise of Gru                                           |       2022 |      75 |        15
+ The Sheep Detectives                                               |       2026 |      72 |        24
+(15 rows)
+
+=== Q9: Movies rated above the average of their own genre and decade ===
+                   primary_title                   |   genre   | decade | average_rating | genre_decade_avg | above_by 
+---------------------------------------------------+-----------+--------+----------------+------------------+----------
+ Inception                                         | Sci-Fi    |   2010 |            8.8 |             5.42 |     3.38
+ Interstellar                                      | Sci-Fi    |   2010 |            8.7 |             5.42 |     3.28
+ The Dark Knight                                   | Thriller  |   2000 |            9.1 |             5.85 |     3.25
+ The Matrix                                        | Sci-Fi    |   1990 |            8.7 |             5.47 |     3.23
+ Inception                                         | Thriller  |   2010 |            8.8 |             5.64 |     3.16
+ The Lord of the Rings: The Return of the King     | Fantasy   |   2000 |            9.0 |             5.85 |     3.15
+ Star Wars: Episode V - The Empire Strikes Back    | Sci-Fi    |   1980 |            8.7 |             5.57 |     3.13
+ Terminator 2: Judgment Day                        | Sci-Fi    |   1990 |            8.6 |             5.47 |     3.13
+ The Silence of the Lambs                          | Horror    |   1990 |            8.6 |             5.50 |     3.10
+ The Lord of the Rings: The Fellowship of the Ring | Fantasy   |   2000 |            8.9 |             5.85 |     3.05
+ Aliens                                            | Horror    |   1980 |            8.4 |             5.40 |     3.00
+ The Lord of the Rings: The Return of the King     | Adventure |   2000 |            9.0 |             6.00 |     3.00
+ The Shining                                       | Horror    |   1980 |            8.4 |             5.40 |     3.00
+ Avengers: Infinity War                            | Sci-Fi    |   2010 |            8.4 |             5.42 |     2.98
+ Avengers: Endgame                                 | Sci-Fi    |   2010 |            8.4 |             5.42 |     2.98
+ The Prestige                                      | Sci-Fi    |   2000 |            8.5 |             5.55 |     2.95
+ The Lord of the Rings: The Two Towers             | Fantasy   |   2000 |            8.8 |             5.85 |     2.95
+ 2001: A Space Odyssey                             | Sci-Fi    |   1960 |            8.3 |             5.37 |     2.93
+ Project Hail Mary                                 | Sci-Fi    |   2020 |            8.2 |             5.27 |     2.93
+ Alien                                             | Sci-Fi    |   1970 |            8.4 |             5.47 |     2.93
+(20 rows)
+
+--- Q9 version B: correlated subquery, count of (movie, genre) pairs above average (movies with >= 1M votes; ~100 ms per outer row!) ---
+ movie_genre_pairs_above_avg 
+-----------------------------
+                         230
+(1 row)
+
+--- Q9 version C: window function AVG() OVER (PARTITION BY genre, decade), same count ---
+ movie_genre_pairs_above_avg 
+-----------------------------
+                         230
+(1 row)
+
+=== Q10: Top 3 highest-rated movies of each year, 2000-2024 ===
+ start_year | rnk |                     primary_title                     | average_rating | num_votes 
+------------+-----+-------------------------------------------------------+----------------+-----------
+       2000 |   1 | Dr. Babasaheb Ambedkar                                |            8.8 |      3065
+       2000 |   2 | A Dog's Will                                          |            8.6 |     22374
+       2000 |   3 | Gladiator                                             |            8.5 |   1896911
+       2001 |   1 | The Lord of the Rings: The Fellowship of the Ring     |            8.9 |   2255346
+       2001 |   2 | Nuvvu Naaku Nachchav                                  |            8.8 |      6873
+       2001 |   3 | Spirited Away                                         |            8.6 |    995078
+       2002 |   1 | The Lord of the Rings: The Two Towers                 |            8.8 |   1999412
+       2002 |   2 | City of God                                           |            8.6 |    888377
+       2002 |   3 | The Pianist                                           |            8.5 |   1033113
+       2003 |   1 | The Lord of the Rings: The Return of the King         |            9.0 |   2210444
+       2003 |   2 | Anbe Sivam                                            |            8.6 |     28874
+       2003 |   3 | Concert for George                                    |            8.6 |      2330
+       2004 |   1 | Kill Bill: The Whole Bloody Affair                    |            8.7 |     71426
+       2004 |   2 | Aa Naluguru                                           |            8.7 |      4522
+       2004 |   3 | Shyamol Chhaya                                        |            8.5 |      2589
+       2005 |   1 | Before Flying Back to Earth                           |            8.7 |      1189
+       2005 |   2 | Earthlings                                            |            8.6 |     20723
+       2005 |   3 | Anniyan                                               |            8.4 |     27340
+       2006 |   1 | The Prestige                                          |            8.5 |   1644081
+       2006 |   2 | The Departed                                          |            8.5 |   1592366
+       2006 |   3 | The Lives of Others                                   |            8.4 |    449468
+       2007 |   1 | Tom Petty and the Heartbreakers: Runnin' Down a Dream |            8.6 |      2411
+       2007 |   2 | Kattradhu Thamizh                                     |            8.5 |      3921
+       2007 |   3 | Sigur Rós: Heima                                      |            8.4 |      8417
+       2008 |   1 | The Dark Knight                                       |            9.1 |   3254525
+       2008 |   2 | Dear Zachary: A Letter to a Son About His Father      |            8.5 |     47323
+       2008 |   3 | WALL·E                                                |            8.4 |   1351500
+       2009 |   1 | AC/DC: Live at River Plate                            |            8.8 |      1072
+       2009 |   2 | Monpura                                               |            8.7 |     10102
+       2009 |   3 | Puskás Hungary                                        |            8.6 |      1049
+       2010 |   1 | Inception                                             |            8.8 |   2893493
+       2010 |   2 | Les Misérables in Concert: The 25th Anniversary       |            8.8 |      6910
+       2010 |   3 | Natarang                                              |            8.5 |      2564
+       2011 |   1 | In Medias Res                                         |            9.8 |      1179
+       2011 |   2 | The Phantom of the Opera at the Royal Albert Hall     |            8.8 |     11094
+       2011 |   3 | The Intouchables                                      |            8.5 |   1050171
+       2012 |   1 | Led Zeppelin: Celebration Day                         |            8.7 |      2901
+       2012 |   2 | Django Unchained                                      |            8.5 |   1928837
+       2012 |   3 | The Dark Knight Rises                                 |            8.4 |   2040813
+       2013 |   1 | Twisted: The Untold Story of a Royal Vizier           |            8.6 |      1261
+       2013 |   2 | Drishyam                                              |            8.4 |     50270
+       2013 |   3 | Lucia                                                 |            8.3 |     14068
+       2014 |   1 | Interstellar                                          |            8.7 |   2639538
+       2014 |   2 | The Weight of Chains 2                                |            8.7 |      1480
+       2014 |   3 | Hemalkasa                                             |            8.7 |      1380
+       2015 |   1 | Katyar Kaljat Ghusali                                 |            8.7 |      2878
+       2015 |   2 | The Flip Side: A Truth That Could Not Reach You       |            8.7 |      1805
+       2015 |   3 | Human                                                 |            8.6 |      9321
+       2016 |   1 | O.J.: Made in America                                 |            8.9 |     24319
+       2016 |   2 | The Unnamed                                           |            8.9 |      6251
+       2016 |   3 | Paint Drying                                          |            8.9 |      1738
+       2017 |   1 | On vam ne Dimon                                       |            8.7 |      4187
+       2017 |   2 | David Gilmour: Live at Pompeii                        |            8.7 |      1078
+       2017 |   3 | Scream for Me Sarajevo                                |            8.6 |      1520
+       2018 |   1 | Pathibeku.com                                         |            9.2 |      1148
+       2018 |   2 | Dominion                                              |            8.9 |      5353
+       2018 |   3 | C/o Kancharapalem                                     |            8.8 |     11253
+       2019 |   1 | Chaal Jeevi Laiye                                     |            8.7 |      1959
+       2019 |   2 | Helsreach: The Movie                                  |            8.6 |      2045
+       2019 |   3 | Metallica & San Francisco Symphony - S&M2             |            8.6 |      1699
+       2020 |   1 | David Attenborough: A Life on Our Planet              |            8.9 |     36578
+       2020 |   2 | Demon Slayer: Kimetsu no Yaiba - Mt. Natagumo Arc     |            8.7 |     19171
+       2020 |   3 | Soorarai Pottru                                       |            8.6 |    133640
+       2021 |   1 | Secrets of Sinauli                                    |            8.9 |      2272
+       2021 |   2 | #Home                                                 |            8.7 |     20417
+       2021 |   3 | Kadaisi Vivasayi                                      |            8.7 |     11460
+       2022 |   1 | National Theatre Live: Prima Facie                    |            9.1 |      3720
+       2022 |   2 | Gandhada Gudi                                         |            8.9 |      3169
+       2022 |   3 | Sarsenapati Hambirrao                                 |            8.9 |      3151
+       2023 |   1 | THEVR10: A dokumentumfilm                             |            8.9 |      1270
+       2023 |   2 | Ataturk I 1881-1919                                   |            8.7 |      3595
+       2023 |   3 | Dahanam                                               |            8.7 |      2207
+       2024 |   1 | Golden Opulence: 500 Years of Luxury in Anatolia      |            9.4 |      1790
+       2024 |   2 | Thaainilam                                            |            9.4 |      1023
+       2024 |   3 | Mercy Killing                                         |            9.0 |      2693
+(75 rows)
+
+--- Q10 version B: LATERAL join (top-N per group), first 3 years only ---
+ year |                   primary_title                   | average_rating | num_votes 
+------+---------------------------------------------------+----------------+-----------
+ 2000 | Dr. Babasaheb Ambedkar                            |            8.8 |      3065
+ 2000 | A Dog's Will                                      |            8.6 |     22374
+ 2000 | Gladiator                                         |            8.5 |   1896911
+ 2001 | The Lord of the Rings: The Fellowship of the Ring |            8.9 |   2255346
+ 2001 | Nuvvu Naaku Nachchav                              |            8.8 |      6873
+ 2001 | Spirited Away                                     |            8.6 |    995078
+ 2002 | The Lord of the Rings: The Two Towers             |            8.8 |   1999412
+ 2002 | City of God                                       |            8.6 |    888377
+ 2002 | The Pianist                                       |            8.5 |   1033113
+(9 rows)
+

@@ -1,0 +1,22 @@
+Pager usage is off.
+CREATE FUNCTION
+                       test                        |                                                           result                                                           
+---------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------
+ 1. CHECK rating > 10                              | PASS (rejected: new row for relation "rating" violates check constraint "rating_average_rating_check")
+ 2. CHECK negative votes                           | PASS (rejected: new row for relation "rating" violates check constraint "rating_num_votes_check")
+ 3. FK rating for missing title                    | PASS (rejected: insert or update on table "rating" violates foreign key constraint "rating_tconst_fkey")
+ 4. CHECK unknown title_type                       | PASS (rejected: new row for relation "title" violates check constraint "title_title_type_check")
+ 5. NOT NULL primary_title                         | PASS (rejected: null value in column "primary_title" of relation "title" violates not-null constraint)
+ 6. PRIMARY KEY duplicate title                    | PASS (rejected: duplicate key value violates unique constraint "title_pkey")
+ 7. UNIQUE duplicate genre name                    | PASS (rejected: duplicate key value violates unique constraint "genre_name_key")
+ 8. CHECK end_year < start_year                    | PASS (rejected: new row for relation "title" violates check constraint "title_years_ordered")
+ 9. CHECK death before birth                       | PASS (rejected: new row for relation "person" violates check constraint "person_life_ordered")
+ 10. CHECK episode is own parent                   | PASS (rejected: new row for relation "episode" violates check constraint "episode_not_own_parent")
+ 11. CHECK unknown principal category              | PASS (rejected: new row for relation "title_principal" violates check constraint "title_principal_category_check")
+ 12. FK principal for missing person               | PASS (rejected: insert or update on table "title_principal" violates foreign key constraint "title_principal_nconst_fkey")
+ 13. CHECK runtime must be positive                | PASS (rejected: new row for relation "title" violates check constraint "title_runtime_minutes_check")
+ 14. valid new movie (should work)                 | PASS (accepted)
+ 15. valid new person (should work)                | PASS (accepted)
+ 16. ON DELETE CASCADE title->rating (should work) | PASS (accepted)
+(16 rows)
+

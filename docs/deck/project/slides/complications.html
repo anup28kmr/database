@@ -1,0 +1,32 @@
+<section id="complications">
+<div class="head">
+<div class="badge"><x-icon name="Warning"></x-icon></div>
+<h2>Complications</h2>
+<div class="rule"></div>
+<p class="who anup">Anup</p>
+</div>
+<div style="display:flex; gap:56px; align-items:flex-start;">
+<div style="width:968px; display:flex; flex-direction:column; gap:20px;">
+<p class="ralabel">Q9 · above the average of their genre and decade</p>
+<div style="display:flex; gap:20px;">
+<div class="card in" style="--i:0; flex:1; padding:24px 28px;"><p class="big">11.3 s</p><p class="label">correlated subquery</p></div>
+<div class="card in" style="--i:1; flex:1; padding:24px 28px;"><p class="big">0.21 s</p><p class="label">CTE: γ once, then ⋈</p></div>
+<div class="card in" style="--i:2; flex:1; padding:24px 28px;"><p class="big">0.21 s</p><p class="label">window AVG() OVER</p></div>
+</div>
+<img class="in" src="/_blob/7d921ff2e8abeeaf65595acfc25a2286" alt="Query plan of the correlated Q9: SubPlan 1, an aggregate over nested-loop joins, is executed 230 times, once per outer row." style="--i:3; width:968px; height:408px; object-fit:contain; background:#FFFFFF; border-radius:16px;">
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:20px;">
+<p class="ralabel">Secondary indexes</p>
+<table class="in" style="--i:4; font-size:24px; color:#1C1C21;">
+<tr><th style="width:56%;">Query</th><th style="text-align:right;">Before</th><th style="text-align:right;">After</th></tr>
+<tr><td>Name → titles</td><td style="text-align:right;">920 ms</td><td style="text-align:right;">6 ms</td></tr>
+<tr><td>Q7, 5 series</td><td style="text-align:right;">285 ms</td><td style="text-align:right;">9 ms</td></tr>
+<tr><td>Q10 LATERAL</td><td style="text-align:right;">24.2 s</td><td style="text-align:right;">6 ms</td></tr>
+<tr><td>Q1</td><td style="text-align:right;">60 ms</td><td style="text-align:right;">7 ms</td></tr>
+</table>
+<p class="small in" style="--i:5;"><b class="ink">Lost load:</b> the container stopped after 14 min; UNLOGGED staging was emptied in recovery. A Python pre-filter cut the load to 3 min.</p>
+</div>
+</div>
+<div class="footer"><p>Timings: EXPLAIN ANALYZE, PostgreSQL 18</p><p class="pg"></p></div>
+<aside>Anup (about 1.5 min). Our biggest complication was Q9. The literal translation is a correlated subquery: for every movie, compute the average of its genre and decade. It took 11.3 seconds even for only 230 well-known movies, and over all movies it hit our two-minute timeout. The plan shows why: the subquery becomes SubPlan 1 and runs 230 times. Rewriting it as a CTE, computing all averages once and then joining, or as a window function, takes 0.2 seconds and gives the same count. Indexes: we added seven secondary B-tree indexes. They help selective lookups enormously, for example LATERAL from 24 seconds to 6 ms, but not queries that read whole tables, and they cost space: 137 MB for one index. Finally, a load problem: our first full load was lost when the container was stopped, because unlogged tables are emptied after a crash. Hand over to Dabo for the demo.</aside>
+</section>
