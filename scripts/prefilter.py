@@ -6,7 +6,11 @@ Keep rule (same as sql/03_load.sql):
       ∪ parent series of episodes in K
 People are kept if they appear in title.principals or title.crew.directors of a kept title.
 
+Usage:  python scripts/prefilter.py [MIN_VOTES]     (default 1000; run_all.sh --quick uses 50000)
 Reads  data/*.tsv.gz  ->  writes data/filtered/*.tsv  (header kept, rows unchanged).
+
+The files are read as bytes and only the leading columns of each line are split off,
+which is several times faster than decoding and splitting every line in full.
 """
 import gzip
 import pathlib
@@ -18,74 +22,75 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data"
 OUT = RAW / "filtered"
 OUT.mkdir(parents=True, exist_ok=True)
+TAB = b"\t"
+BUF = 16 * 1024 * 1024
 
 
-def rows(name):
-    with gzip.open(RAW / name, "rt", encoding="utf-8", newline="\n") as f:
-        header = f.readline()
-        yield header
-        for line in f:
-            yield line
-
-
-def skip_header(it):
-    next(it)
-    return it
+def open_raw(name):
+    return gzip.open(RAW / name, "rb")
 
 
 def filter_file(name, keep_fn):
+    """Copy the header and every line for which keep_fn(line) is true."""
     start = time.time()
-    it = rows(name)
-    header = next(it)
     kept = total = 0
-    with open(OUT / name.removesuffix(".gz"), "w", encoding="utf-8", newline="\n") as out:
-        out.write(header)
-        for line in it:
+    with open_raw(name) as f, open(OUT / name.removesuffix(".gz"), "wb", buffering=BUF) as out:
+        out.write(f.readline())
+        for line in f:
             total += 1
-            if keep_fn(line.split("\t", 6)):
+            if keep_fn(line):
                 out.write(line)
                 kept += 1
     print(f"{name:26} {kept:>11,} / {total:>11,} rows kept  ({time.time() - start:.0f}s)", flush=True)
 
 
+def first(line):
+    return line[:line.index(TAB)]
+
+
 # 1. titles with enough votes
 keep = set()
-for line in skip_header(rows("title.ratings.tsv.gz")):
-    tconst, _, votes = line.rstrip("\n").split("\t")
-    if int(votes) >= MIN_VOTES:
-        keep.add(tconst)
+with open_raw("title.ratings.tsv.gz") as f:
+    f.readline()
+    for line in f:
+        tconst, _, votes = line.rstrip(b"\n").split(TAB)
+        if int(votes) >= MIN_VOTES:
+            keep.add(tconst)
 print(f"rated titles with >= {MIN_VOTES} votes: {len(keep):,}")
 
 # 2. episodes of kept series + parents of kept episodes
 rated = frozenset(keep)
-for line in skip_header(rows("title.episode.tsv.gz")):
-    tconst, parent = line.split("\t", 2)[:2]
-    if parent in rated:
-        keep.add(tconst)
-    if tconst in rated:
-        keep.add(parent)
+with open_raw("title.episode.tsv.gz") as f:
+    f.readline()
+    for line in f:
+        tconst, parent = line.split(TAB, 2)[:2]
+        if parent in rated:
+            keep.add(tconst)
+        if tconst in rated:
+            keep.add(parent)
 print(f"kept titles incl. episodes/series: {len(keep):,}")
 
 # 3. title-keyed files
-filter_file("title.basics.tsv.gz", lambda c: c[0] in keep)
-filter_file("title.ratings.tsv.gz", lambda c: c[0] in keep)
-filter_file("title.episode.tsv.gz", lambda c: c[0] in keep or c[1] in keep)
-filter_file("title.akas.tsv.gz", lambda c: c[0] in keep)
+filter_file("title.basics.tsv.gz", lambda l: first(l) in keep)
+filter_file("title.ratings.tsv.gz", lambda l: first(l) in keep)
+filter_file("title.episode.tsv.gz", lambda l: (c := l.split(TAB, 2))[0] in keep or c[1] in keep)
+filter_file("title.akas.tsv.gz", lambda l: first(l) in keep)
 
 people = set()
 
 
-def principal(c):
-    if c[0] in keep:
-        people.add(c[2])
+def principal(line):
+    if first(line) in keep:
+        people.add(line.split(TAB, 3)[2])
         return True
     return False
 
 
-def crew(c):
-    if c[0] in keep:
-        if c[1] != "\\N":
-            people.update(c[1].split(","))
+def crew(line):
+    if first(line) in keep:
+        directors = line.split(TAB, 2)[1]
+        if directors != b"\\N":
+            people.update(directors.split(b","))
         return True
     return False
 
@@ -93,5 +98,5 @@ def crew(c):
 filter_file("title.principals.tsv.gz", principal)
 filter_file("title.crew.tsv.gz", crew)
 print(f"kept people: {len(people):,}")
-filter_file("name.basics.tsv.gz", lambda c: c[0] in people)
+filter_file("name.basics.tsv.gz", lambda l: first(l) in people)
 print("done ->", OUT)

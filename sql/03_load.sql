@@ -4,12 +4,16 @@
 -- nothing is (atomicity). Requires 01_schema.sql and staged data.
 --
 -- Subset rule (keeps the DB a manageable size, every question answerable):
---   K = titles with >= 1000 votes
+--   K = titles with >= :min_votes votes (default 1000; run_all.sh --quick uses 50000)
 --     ∪ all episodes whose parent series is in K
 --     ∪ parent series of episodes in K
 -- People are kept only if they are linked to a kept title.
 -- =====================================================================
 \set ON_ERROR_STOP on
+\if :{?min_votes}
+\else
+  \set min_votes 1000
+\endif
 \timing on
 
 BEGIN;
@@ -21,7 +25,7 @@ TRUNCATE title_aka, episode, title_principal, title_director, person,
 CREATE TEMP TABLE keep (tconst text PRIMARY KEY) ON COMMIT DROP;
 
 INSERT INTO keep
-SELECT tconst FROM staging.title_ratings WHERE numVotes::int >= 1000;
+SELECT tconst FROM staging.title_ratings WHERE numVotes::int >= :min_votes;
 
 INSERT INTO keep                       -- episodes of kept series
 SELECT e.tconst FROM staging.title_episode e JOIN keep k ON k.tconst = e.parentTconst

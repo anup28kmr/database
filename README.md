@@ -31,8 +31,18 @@ You need Docker, Python 3.9 or newer, bash (on Windows: Git Bash) and the `psql`
 ```bash
 docker compose up -d
 bash scripts/run_all.sh                 # download → prefilter → staging → schema → load → all SQL scripts
+bash scripts/run_all.sh --quick         # smaller subset, about 5 minutes (see below)
 bash scripts/run_all.sh --skip-staging  # rebuild final tables from already staged data
 ```
+
+**Full or quick subset.** The default keeps titles with at least 1,000 votes: 17 M rows in the largest table, and the results match the report. The full run takes 30–40 minutes. `--quick` keeps titles with at least 50,000 votes instead: 1.3 M rows in the largest table, done in about 5 minutes. Every query still runs and all app tests pass, but Q3–Q6 and Q8–Q10 give smaller or different answers (Q4, for example, finds 2 actors instead of 246). Q1, Q2 and Q7 are unchanged.
+
+| Table | Default (≥ 1,000 votes) | `--quick` (≥ 50,000 votes) |
+|---|---|---|
+| title | 1,354,114 | 58,600 |
+| title_principal | 17,010,968 | 1,269,591 |
+| title_aka | 7,390,871 | 389,002 |
+| person | 840,147 | 85,516 |
 
 By default the scripts look for psql at `C:\Program Files\PostgreSQL\18\bin\psql.exe`. On macOS or Linux, or if psql is installed elsewhere, set `PSQL`:
 
