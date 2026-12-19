@@ -1,0 +1,41 @@
+# Local PostgreSQL for the IMDb project (separate from any installed server).
+services:
+  db:
+    image: postgres:18
+    container_name: imdb-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: imdb_project
+      POSTGRES_DB: imdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - imdb_pgdata:/var/lib/postgresql
+    shm_size: 1gb
+    command: >
+      postgres -c shared_buffers=1GB -c work_mem=128MB
+               -c maintenance_work_mem=1GB -c max_wal_size=8GB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d imdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # IMDb Query Explorer (Spring Boot), built from app/Dockerfile. UI at http://localhost:8080
+  app:
+    build: ./app
+    image: imdb-query-explorer
+    container_name: imdb-app
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/imdb
+      DB_USER: postgres
+      DB_PASSWORD: imdb_project
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  imdb_pgdata:

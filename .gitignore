@@ -1,0 +1,22 @@
+# Only the SQL scripts, the Java app and their setup files are published.
+# Everything else (docs, report, Python scripts, results, notes) stays local.
+/*
+!/sql/
+!/app/
+!/docker-compose.yml
+!/README.md
+!/.gitignore
+!/.gitattributes
+
+# data-loading scripts (the other scripts/ files stay local)
+!/scripts/
+/scripts/*
+!/scripts/download.py
+!/scripts/prefilter.py
+!/scripts/load_staging.sh
+!/scripts/run_all.sh
+
+# build output and caches
+app/target/
+__pycache__/
+*.pyc
